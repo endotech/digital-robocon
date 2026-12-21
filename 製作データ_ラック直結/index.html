@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラック・ピニオン直結式の製作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#182b37;font:16px/1.65 "Yu Gothic",Meiryo,sans-serif}main{max-width:980px;margin:auto;padding:28px 20px 56px}header{background:#173547;color:white;padding:26px;margin:16px 0;border-radius:12px}h1,h2{line-height:1.3;margin:.25em 0 .6em}section{background:white;padding:22px;margin:16px 0;border-radius:12px}a{color:#075c87}header a{color:#bcebf9}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #dbe5ec;padding:.5em;vertical-align:top}li+li{margin-top:.65em}.download{display:inline-block;background:#def4f3;padding:.55em .85em;border-radius:6px;font-weight:bold}.note{background:#f2f7fb;padding:12px}
+
+.assembly-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:18px}
+.assembly-stage{display:block;width:100%;height:370px;background:#e7eef4;border:1px solid #d1dee8;border-radius:8px;touch-action:none;cursor:grab}
+.assembly-stage:active{cursor:grabbing}.assembly-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.assembly-nav button,.assembly-steps button{font:inherit;cursor:pointer;color:#173547;background:#f3f7fa;border:1px solid #b4c7d5;padding:5px 10px;border-radius:5px}
+.assembly-nav button:disabled{opacity:.48;cursor:default}
+.assembly-steps{display:grid;gap:6px;padding:0;list-style:none;margin:0}.assembly-steps li{margin:0}
+.assembly-steps button{width:100%;text-align:left}.assembly-steps [aria-current=step]{background:#173547;color:white}
+.assembly-key{font-size:.9rem;margin:.5em 0}.assembly-key strong{color:#8e4200}
+@media(max-width:700px){.assembly-layout{grid-template-columns:1fr}.assembly-stage{height:300px}}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">シミュレーターに戻る</a>
+<header>
+<h1>ラック・ピニオン直結式</h1>
+<p>フォークの設計昇降幅 44 mm。ピニオンを昇降用ギヤボックスの六角軸に直付けし、ラックを土台の外側に通します。</p>
+<a href="rack_lift_fabrication.zip" download>加工データと手順書をまとめてダウンロード（ZIP）</a>
+</header>
+<section aria-labelledby="assembly-title">
+<h2 id="assembly-title">3D組み立てガイド</h2>
+<div class="assembly-layout">
+  <div>
+    <canvas id="assembly-canvas" class="assembly-stage" tabindex="0" aria-label="ラック直結式の3Dモデル。ドラッグまたは矢印キーで回転できます。">下の組み立て手順を参照してください。</canvas>
+    <div class="assembly-nav">
+      <button id="assembly-prev" type="button">前へ</button>
+      <button id="assembly-next" type="button">次へ</button>
+      <button id="assembly-reset" type="button">視点を戻す</button>
+      <button id="assembly-replay" type="button">この手順を再生</button>
+      <label><input id="assembly-hide-bolts" type="checkbox"> ボルトを隠して穴を見る</label>
+    </div>
+    <div id="assembly-inspection" hidden>
+      <label for="assembly-travel">昇降位置</label>
+      <input id="assembly-travel" type="range" min="0" max="44" step="0.1" value="0">
+      <output id="assembly-travel-value" for="assembly-travel">0.0 mm</output>
+      <button id="assembly-run" type="button">1往復させる</button>
+    </div>
+    <p class="assembly-key">青がボルト、茶色がナットです。 <strong>今回の部品</strong>が取付位置へ動きます。ドラッグまたは矢印キーで回転。</p>
+  </div>
+  <div>
+    <ol id="assembly-steps" class="assembly-steps" aria-label="組み立て段階"></ol>
+    <p id="assembly-detail" aria-live="polite"></p>
+  </div>
+</div>
+</section>
+<section>
+<h2>部品表</h2>
+<p class="note">台車のラック取付穴を0.25 mm外側に移し、L字取付脚の穴を10 mm間隔にした改訂版です。回転するピニオンとラックの歯の干渉を解消するため、旧版の台車を印刷済みの場合は、改訂版の台車とL字取付脚のSTLに差し替えてください。</p>
+<table>
+<thead><tr><th scope="col">部品</th><th scope="col">数量</th><th scope="col">加工データ・仕様</th></tr></thead>
+<tbody>
+<tr><td>土台</td><td>1</td><td>3 mm板。ギヤボックスとガイドの穴、ピニオンの逃げ切欠き付き。<a href="deck.dxf" download>DXF</a> ／ <a href="deck.svg" download>SVG</a></td></tr>
+<tr><td>ガイド用100 mmリンク、フォーク用80 mm板</td><td>各2</td><td>3 mm板、幅10 mm、穴ピッチ5 mm。<a href="wood_links.dxf" download>DXF</a> ／ <a href="wood_links.svg" download>SVG</a></td></tr>
+<tr><td>ガイド脚</td><td>2</td><td>100 mmリンクを立てて土台に固定。<a href="guide_foot.stl" download>STL</a></td></tr>
+<tr><td>台車</td><td>1</td><td>左右のガイドを通す穴付き。<a href="carriage.stl" download>STL</a></td></tr>
+<tr><td>フォーク取付脚</td><td>2</td><td>台車の下面とフォーク板をつなぐ。<a href="drop.stl" download>STL</a></td></tr>
+<tr><td>ラック</td><td>1</td><td>直結ピニオン専用。上端を台車に固定。<a href="rack.stl" download>STL</a></td></tr>
+<tr><td>直結ピニオン</td><td>いずれか1</td><td>12歯。実物の六角軸の対辺寸法で選択。<a href="pinion_hex_3mm.stl" download>対辺3 mm</a> ／ <a href="pinion_hex_4mm.stl" download>対辺4 mm</a></td></tr>
+<tr><td>六角穴試し片</td><td>任意</td><td><a href="gauge.stl" download>3.15／3.25／3.35 mm</a> ／ <a href="gauge_hex_4mm.stl" download>4.15／4.25／4.35 mm</a>。穴の小さい側から試します。</td></tr>
+<tr><td>昇降用ギヤボックス・六角軸</td><td>各1</td><td>既存品。購入前・加工前に取付穴間隔と対辺寸法を実測。</td></tr>
+<tr><td>走行用ギヤボックス、タイヤ、キャスター</td><td>2、2、1</td><td>車体用の既存品。各製品の固定ねじも使用。</td></tr>
+<tr><td>M3ボルト</td><td>24本</td><td>M3×8 mm×4（ギヤボックス、板厚に合わせて選択）、12 mm×4（フォーク板4）、16 mm×4（ガイド脚の底）、20 mm×8（ガイド脚横2、昇降端4、ラック2）、25 mm×4（フォーク取付脚上）。ギヤボックスのねじは板厚とナットに合う長さを現物で確認します。</td></tr>
+<tr><td>M3ナット、平座金</td><td>各30個程度</td><td>ギヤボックスの4か所と台車上面の2か所には標準の六角ナットを使用。木部には座金を入れます。</td></tr>
+<tr><td>M3止めねじ</td><td>1本</td><td>ピニオンの固定用。M3×4 mm目安。ハブの下穴にM3タップを通します。</td></tr>
+</tbody>
+</table>
+<p>寸法はmmです。SVGは実寸で読み込み、土台の外寸180 × 130 mmとリンクの外寸を確認してから切断します。加工機に合わせて切り幅を補正し、穴と輪郭は同じ倍率で加工します。</p>
+</section>
+<section>
+<h2>組み立て手順</h2>
+<p>完成段階の「昇降位置」で動きを確認できます。歯の断面はSTLから取り出し、44 mmの範囲を181姿勢で確認しました。設計寸法で、下降端の台車と下側の脱落止めのすき間は0.5 mmです。印刷後のすき間と動作は手で確認してください。</p>
+<div class="note">
+<p><strong>固定する相手は2つです。</strong> 左右の木製ガイドは土台に立て、ラックは動く台車に固定します。台車の長方形の穴は木製ガイドを通すための穴です。</p>
+<table>
+<thead><tr><th scope="col">接続部</th><th scope="col">ボルトを通す順</th></tr></thead>
+<tbody>
+<tr><td>木製ガイド ↔ ガイド脚</td><td>脚の片壁 → 木製リンクの一番下の穴 → 脚の反対壁 → ナット。深さ18 mmの溝に差し込み、ガイド1本につき横からM3×20を1本。</td></tr>
+<tr><td>ラック ↔ 台車</td><td>ラック上端の耳 → 台車 → 台車上面の六角くぼみにはめたM3ナット。下からM3×20を2本。六角くぼみがナットの回転を止めます。</td></tr>
+</tbody>
+</table>
+</div>
+<ol>
+<li><strong>軸と取付穴を照合。</strong> ギヤボックスの穴中心間隔が幅15 mm・前後52 mmか測ります。六角軸は対辺を測り、試し片で手押しで入ることを確認します。機器の寸法に差があれば、加工前に<a href="rack_lift.scad" download>OpenSCADの設計データ</a>で修正します。</li>
+<li><strong>ギヤボックスを土台に固定。</strong> ケースを土台の内側に向け、切欠き側に軸が来るよう土台の4穴へ直接固定します。ピニオン下側が切欠きを通ることを確認します。</li>
+<li><strong>左右のガイドを立てる。</strong> ガイド脚を外側の穴に固定します。木製100 mmリンクを溝の底まで入れ、下から5 mmの穴をM3ボルト1本で固定します。左右のガイド中心間は60 mmです。</li>
+<li><strong>台車とフォークを組む。</strong> L字取付脚2個を台車の下面に重ね、上からM3×25を各2本通して下でナットを締めます。80 mmのフォーク板は端から5 mm・15 mmの穴を使い、下からM3×12を各2本通して脚の上でナットを締めます。フォークは土台の外へ伸ばします。</li>
+<li><strong>机の上でラックを台車に固定。</strong> 台車の上面にM3ナットを2個はめます。ラック上端の耳を台車の下面に重ね、下からM3×20を2本通します。最初のねじ山がかかるまで上のナットを指で押さえてから、ドライバーで締めます。歯をギヤボックスに向けます。</li>
+<li><strong>台車をガイドに通す。</strong> 上から台車を差し込みます。ピニオンを付ける前に手で上下させ、引っ掛かる場合は左右のガイドの平行を調整します。ガイド脚を土台に固定する4本は、台車が軽く滑る位置で本締めします。</li>
+<li><strong>ピニオンを軸に付ける。</strong> 歯幅8 mmをラックの歯幅に合わせ、ハブの止めねじを六角軸の平面に当てて締めます。電源を入れる前に手で全域を動かし、ラック下端の土台とのすき間、歯の当たり、台車の傾きを確認します。上下端で通電を続けず、まず空荷で試します。</li>
+<li><strong>脱落止めを固定。</strong> 左右のガイドの下から25 mmと95 mmの穴にボルトと座金を取り付けます。</li>
+</ol>
+<p class="note">新しい土台データにはピニオンの逃げ切欠き（幅10 mm、奥行21 mm）が入っています。加工済みの土台を流用する場合も、取付穴と切欠きの位置は新しいDXFで確認できます。</p>
+<p class="note">STLはmmで読み込み、100％でスライスします。ピニオンは歯車の面を下、ラックは歯の側面を下にして出力されます。六角穴やねじ穴の出方は試し片で確認してください。製作用データは寸法とメッシュを確認済みです。出力した部品を使った実機の組み立てと荷重試験は未実施です。</p>
+</section>
+</main>
+<script src="assembly_meshes.js"></script>
+<script src="assembly.js"></script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>デジタルロボットコンテスト</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#173143;font:15px system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:10px 14px;display:grid;gap:8px}header,.controls,.scores{display:flex;gap:10px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:1.3rem;margin:0}p{margin:4px 0}
+button,select{font:inherit;padding:5px 9px;border:1px solid #9ab0bc;border-radius:6px;background:white;color:inherit}
+#start{background:#0d6c62;color:white}button{cursor:pointer}button[aria-pressed="true"]{background:#d0e5df;border-color:#0d6c62;font-weight:bold}button:focus-visible,select:focus-visible{outline:2px solid #bd671e}
+.scores>div{flex:1;min-width:170px;background:white;border-left:4px solid var(--team);padding:5px 9px}.scores output{font-weight:700}small{display:block;color:#405c6d}
+canvas{display:block;width:100%;height:clamp(230px,53dvh,580px);background:#e3edf2;border-radius:8px;outline-offset:2px}
+#status{min-height:1.4em}summary{cursor:pointer}#return-design{border:1px solid #9ab0bc;border-radius:6px;padding:4px 8px;background:white;color:#173143;text-decoration:none}#peer-codes{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:6px}#peer-codes label{flex:1;min-width:150px}#peer-codes textarea{display:block;width:100%;resize:vertical}
+
+[hidden]{display:none!important}.lobby{background:#fff;border:1px solid #c8d8e1;border-radius:9px;padding:12px}
+.robot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:9px 0}
+.robot-card{border:1px solid #94aebc;border-radius:8px;text-align:left;background:#f0f6f7;padding:7px;display:grid;gap:5px}
+.robot-card[aria-pressed=true]{outline:2px solid #0d6c62}.robot-card:disabled{opacity:.58;cursor:default}
+.robot-card canvas{height:100px;background:#dce9ed;pointer-events:none}.robot-card strong{display:block}.robot-card small{font-size:.77rem}
+#peer-qr{width:min(320px,90vw);height:auto;image-rendering:pixelated;background:white}
+#peer-video{width:min(320px,90vw);max-height:235px}.qr-area{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
+
+main:has(#match-view:not([hidden])){max-width:none;height:100vh;height:100dvh;min-height:0;grid-template-rows:auto auto minmax(0,1fr);padding:8px 12px}
+main:has(#match-view:not([hidden])) header{padding:2px 0}
+main:has(#match-view:not([hidden])) #clock{background:#173143;color:white;padding:4px 12px;border-radius:5px;font-variant-numeric:tabular-nums}
+#match-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(174px,218px);gap:10px;min-height:0}
+.arena{background:#fff;border:1px solid #c2d3da;border-radius:9px;padding:6px;display:flex;flex-direction:column;min-height:0}
+.arena-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 3px 5px}
+#match-view canvas{flex:1;min-height:0;height:0;border-radius:5px}
+#status{font-size:.83rem;margin:5px 3px 0}
+.match-sidebar{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.match-sidebar .scores{display:grid;gap:6px}.match-sidebar .scores>div,.match-key{background:#fff;border-radius:6px;padding:7px 9px}
+.match-sidebar output{float:right;font-size:1.1rem}.match-key h2{font-size:.88rem;margin:0 0 3px}
+.match-key p,.match-key small{font-size:.78rem}kbd{font:inherit;font-weight:700}
+@media(max-width:640px){
+ #match-view{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:4px}
+ .match-sidebar{display:grid;grid-template-columns:1fr 1fr;max-height:27dvh}
+ .match-sidebar>.match-key:last-child{display:none}
+}
+
+.rule-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rule-heading h2{margin:0}.rule-heading>strong{background:#173143;color:#fff;padding:4px 10px;border-radius:6px}
+.rule-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin:12px 0}
+.rule-cards article{background:#eaf3f4;border:1px solid #c2d5da;border-radius:7px;padding:12px}
+.rule-cards h3{font-size:.96rem;margin:5px 0}.rule-number{display:inline-block;height:23px;color:#0f665d}
+.rule-stick,.rule-ball{display:inline-block;border:2px solid #263b3b;height:16px}
+.rule-stick{width:44px;background:#d7ee31;border-radius:3px}.rule-ball{width:17px;background:#ad2767;border-radius:50%}
+.rule-controls{margin:6px 0 12px}
+
+#rule-demo-tabs{justify-content:flex-start;margin:8px 0}
+#rule-court{height:clamp(240px,49dvh,525px);background:#e3edf2}#rule-practice-score{color:#0d6251;font-size:1.16rem;font-variant-numeric:tabular-nums}
+.rule-caption{margin:3px 0 8px}.rule-caption p{font-weight:700;min-height:1.5em}
+
+.rule-operation{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eff7f6;border-radius:6px;padding:6px 8px;margin:4px 0}
+#rule-current-key{min-width:38px;text-align:center;padding:3px 6px;font-size:1.25rem;background:#0d6c62;color:white;border-radius:5px}
+#rule-demo-caption{flex:1 1 200px;margin:0;font-weight:700}
+.rule-keypad{display:flex;gap:4px;flex-wrap:wrap}
+.rule-keypad button{touch-action:none;font-size:1rem;min-width:41px;font-weight:750;padding:3px 7px}
+.rule-keypad button.is-next{box-shadow:inset 0 0 0 2px #0d6c62;background:#dcf1eb}
+.rule-keypad button.is-held{background:#0d6c62;color:white}
+.rule-keypad button.is-held small{color:white}
+.rule-keypad small{font-size:.66rem}
+
+.contest-header{padding:12px 15px;color:#fff;background:radial-gradient(ellipse at 93% 0%,#245b83,transparent 64%),repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 12px),#10283f;border-radius:11px;border-bottom:3px solid #45b9ce}
+main:has(#match-view:not([hidden])) .contest-header{padding:7px 12px}
+.contest-header h1{font-size:clamp(1.08rem,3vw,1.8rem);letter-spacing:.035em;line-height:1.25}
+.contest-header p{margin:3px 0 0;color:#a8e4f1;font-size:.8rem;font-weight:750}
+.contest-actions{display:flex;align-items:center;gap:8px}
+.contest-header #return-design{background:#203f57;color:#fff;border-color:#70a3b4}
+.contest-header #return-design:hover{background:#305670}
+.contest-header #clock{font-variant-numeric:tabular-nums;color:#bdf3fb}
+.lobby,.arena,.match-sidebar .scores>div{box-shadow:0 4px 14px #1d394b0c}
+.lobby h2{margin:0 0 6px}
+.robot-card{border-color:#b6cdd9;background:#f4f9fb;transition:border-color .15s,background .15s}
+.robot-card:not(:disabled):hover{background:#e4f1f7;border-color:#227590}
+#robot-next,#rule-next,#choose-solo{background:#126480;color:white;border-color:#126480;font-weight:750}
+button:disabled{opacity:.6;cursor:default}
+#rule-patterns{justify-content:flex-start;gap:6px;margin:6px 0}
+#rule-spot-guide{padding:8px 10px;border:1px solid #c6dbe5;background:#f4f9fc;border-radius:8px;margin-bottom:6px}
+#rule-spot-guide h3{margin:0;font-size:1rem}
+#rule-spot-guide p{font-size:.88rem;margin:4px 0}
+.spot-comparison{border-collapse:collapse;width:100%;text-align:center;font-size:.87rem;background:#fff}
+.spot-comparison th,.spot-comparison td{padding:3px 4px;border:1px solid #d3e2ea}
+.spot-blue{color:#105a83;background:#e4f4ff}.spot-red{color:#8e3047;background:#fff0f3}
+#rule-screen:has(#rule-spot-guide:not([hidden])) #rule-court{height:clamp(185px,32dvh,350px)}
+
+.contest-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#robot-next{background:white;color:#14536b}
+.contest-primary,#rule-skip{background:#cdec82;color:#1a3522;border-color:#719839;font-weight:800;padding:7px 12px}
+.contest-primary:not(:disabled):hover,#rule-skip:hover{background:#dcf5a9}
+
+.arena{position:relative}
+#pit-notice{position:absolute;z-index:2;top:clamp(65px,15%,110px);left:50%;transform:translateX(-50%);box-sizing:border-box;width:min(340px,calc(100% - 24px));padding:14px 18px;text-align:center;background:#321c1c;color:#fff;border:2px solid #ffb17a;border-radius:12px;box-shadow:0 8px 26px #19263766}
+#pit-title{display:block;font-size:clamp(1.2rem,3vw,1.85rem);font-weight:850}
+#pit-countdown{font-size:1.1rem;color:#ffe1ca}
+#pit-seconds{font-size:clamp(2rem,6vw,3.4rem);font-weight:850;font-variant-numeric:tabular-nums;line-height:1.25}
+#pit-notice[data-state=ready]{background:#133834;border-color:#b7e884}
+#pit-action{margin-top:8px;width:100%;padding:9px;color:#173225;background:#cef18b;border-color:#cef18b;font-size:1.22rem;font-weight:850;cursor:pointer}
+#pit-action:hover{background:#e2ffb3}
+#pit-action kbd{margin-left:8px;padding:1px 6px;border:1px solid #54815a;border-radius:4px;font-size:.86rem}
+
+.robot-detail{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,1.6fr);gap:14px;align-items:start;margin:10px 0;padding:10px;background:#eef6f8;border:1px solid #b5cfdb;border-radius:10px}
+#robot-detail-art{height:auto;aspect-ratio:29/17;background:#dce9ed}
+.robot-detail h3{margin:0 0 4px;font-size:1.18rem}
+.robot-detail h4{margin:9px 0 3px;color:#164c63;font-size:.95rem}
+.robot-detail p{margin:4px 0}
+.robot-detail dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}
+.robot-detail dl>div{padding:5px 7px;background:white;border:1px solid #d1e2e8;border-radius:6px}
+.robot-detail dt,.robot-detail small{font-size:.78rem;color:#385769}
+.robot-detail dd{margin:2px 0 0;font-weight:750}
+.robot-picker-hint{color:#385769}
+@media(max-width:630px){.robot-detail{grid-template-columns:1fr}.robot-detail dl{grid-template-columns:repeat(2,minmax(0,1fr))}#robot-detail-art{max-width:340px;margin:auto}}
+.robot-card canvas{object-fit:contain}
+</style>
+<main>
+<header class="contest-header"><div><h1>デジタルロボットコンテスト</h1><p>仕分けの達人</p></div><div class="contest-actions"><strong id="clock">90 秒</strong><a id="return-design" href="index.html">設計画面に戻る</a></div></header>
+<section id="robot-picker" class="lobby">
+<h2 id="robot-picker-title">使うロボットを選ぶ</h2>
+<p class="robot-picker-hint">機体をクリックすると、図と性能を確認できます。</p>
+<div id="robot-cards" class="robot-grid"></div>
+<section id="robot-detail" class="robot-detail" aria-labelledby="robot-detail-name" hidden>
+  <canvas id="robot-detail-art" role="img"></canvas>
+  <div>
+    <h3 id="robot-detail-name" aria-live="polite"></h3>
+    <dl id="robot-detail-stats"></dl>
+    <h4>なぜこの設定？</h4>
+    <p id="robot-detail-reason"></p>
+    <small>数値はゲーム内の設定です。故障はアームが動いている間に判定します。</small>
+  </div>
+</section>
+<div class="contest-nav"><button id="robot-next" type="button" disabled>操作とルールを練習</button><button id="robot-skip-tutorial" class="contest-primary" type="button" disabled>対戦相手を選ぶ →</button></div>
+</section>
+<section id="rule-screen" class="lobby" hidden aria-labelledby="rule-title">
+  <div class="rule-heading"><h2 id="rule-title">仕分けの達人</h2><strong>制限時間 90秒</strong></div>
+  <div id="rule-demo-tabs" class="controls" role="group" aria-label="練習するルール">
+    <button type="button" data-demo="0" aria-pressed="true">① スティック</button>
+    <button type="button" data-demo="1" aria-pressed="false">② ボール</button>
+    <button type="button" data-demo="2" aria-pressed="false">③ スポット勝負・ボーナス</button>
+  </div>
+  <div id="rule-patterns" class="controls" hidden role="group" aria-label="スポット得点の例">
+<button type="button" data-pattern="1">1か所を取る</button>
+<button type="button" data-pattern="2">2か所を取る</button>
+<button type="button" data-pattern="3">3か所を取る</button>
+</div>
+<section id="rule-spot-guide" hidden aria-labelledby="rule-spot-title">
+    <h3 id="rule-spot-title">試合終了時に、同じ文字の台どうしで本数を比べる</h3>
+    <p>たとえば青のAに2本、赤のAに1本なら、青がAを取ります。同じ本数なら引き分けです。</p>
+    <table class="spot-comparison">
+      <thead><tr><th scope="col">台</th><th scope="col" class="spot-blue">青チーム</th><th scope="col" class="spot-red">赤チーム</th><th scope="col">結果</th></tr></thead>
+      <tbody id="rule-spot-results"></tbody>
+    </table>
+    <p>取った台の数でボーナスが決まります。<strong>1か所 ＋1点 ／ 2か所 ＋4点 ／ 3か所 ＋6点</strong></p>
+  </section>
+<div id="rule-operation" class="rule-operation">
+    <strong id="rule-current-key" aria-hidden="true"></strong>
+    <p id="rule-demo-caption" aria-live="polite"></p>
+    <div id="rule-keypad" class="rule-keypad" aria-label="画面で操作">
+      <button type="button" data-rule-key="ArrowUp">↑ <small>前進</small></button>
+      <button type="button" data-rule-key="ArrowLeft">← <small>左旋回</small></button>
+      <button type="button" data-rule-key="ArrowDown">↓ <small>後退</small></button>
+      <button type="button" data-rule-key="ArrowRight">→ <small>右旋回</small></button>
+      <button type="button" data-rule-key="KeyE">E <small>上げる</small></button>
+      <button type="button" data-rule-key="KeyQ">Q <small>下げる</small></button>
+    </div>
+  </div>
+  <canvas id="rule-court" tabindex="0" aria-label="練習コート。矢印で走行、Eで上昇、Qで下降"></canvas>
+  <div class="controls rule-caption">
+    <strong id="rule-practice-score" aria-live="polite">0点</strong><button id="rule-replay" type="button">この練習をやり直す</button>
+  </div>
+  <div class="controls"><button id="rule-back" type="button">ロボット選択へ</button><div class="contest-nav"><button id="rule-skip" type="button">練習をスキップ</button><button id="rule-next" type="button" disabled>次の練習へ</button></div></div>
+</section>
+<section id="opponent-picker" class="lobby" hidden>
+<h2>対戦相手を決める</h2><div class="controls">
+<button id="choose-peer" type="button">QRコードで接続</button>
+<button id="choose-solo" type="button">1人練習</button>
+<button id="choose-server" hidden type="button">サーバーの部屋コード</button>
+<button id="lobby-back" type="button">ルールに戻る</button>
+</div></section>
+<div class="controls" id="match-controls" hidden>
+<label hidden>モード <select id="mode"><option value="solo">1人練習</option><option value="peer">通信対戦（サーバーなし・コピー）</option><option value="online">通信対戦（6桁コード・サーバー）</option></select></label>
+<label hidden>青 <select id="blue"></select></label><label id="red-label" hidden>赤 <select id="red"></select></label>
+<button id="start">対戦開始</button><button id="return-lobby" type="button">ロボット選択へ</button><button id="pause" disabled>一時停止</button>
+</div>
+<div id="peer-panel" hidden>
+  <div class="controls">
+    <button id="peer-host" type="button">招待コードを作る</button>
+    <button id="peer-accept" type="button">招待に応答</button>
+    <button id="peer-finish" type="button" disabled>応答コードで接続</button>
+    <button id="peer-leave" type="button" disabled>切断</button>
+  </div>
+  <div class="qr-area" id="peer-qr-area">
+<canvas id="peer-qr" hidden aria-label="相手が読み取る接続QRコード"></canvas>
+<video id="peer-video" hidden playsinline muted></video>
+<div>
+<button id="peer-camera" type="button">カメラで読み取る</button>
+<button id="peer-image" type="button">QR画像を開く</button>
+<input id="peer-image-file" type="file" accept="image/*" hidden>
+</div>
+</div>
+<details id="peer-codes"><summary>コードを貼り付けて接続</summary>
+    <label>相手のコード<textarea id="peer-input" rows="2" spellcheck="false"></textarea></label>
+    <label>自分のコード<textarea id="peer-output" rows="2" readonly spellcheck="false"></textarea></label>
+    <button id="peer-copy" type="button" disabled>コピー</button>
+  </details>
+  <small id="peer-status" role="status"></small>
+</div>
+<div id="network" hidden>
+  <button id="room-create" type="button">部屋を作る</button>
+  <label>部屋コード <input id="room-code" inputmode="numeric" maxlength="6" size="7"></label>
+  <button id="room-join" type="button">参加</button>
+  <button id="room-leave" type="button" disabled>退出</button>
+  <small id="network-status" role="status"></small>
+</div>
+<button id="back-from-connect" type="button" hidden>相手の選択に戻る</button>
+<section id="match-view" hidden aria-label="競技画面">
+  <div class="arena">
+    <div class="arena-bar">
+      <strong>競技コート</strong>
+      <div role="group" aria-label="コートの視点">
+        <button id="court-top" type="button" aria-pressed="false">真上</button>
+        <button id="court-angled" type="button" aria-pressed="true">斜め3D</button>
+        <button id="court-zoom" type="button" aria-pressed="false">自陣を拡大</button>
+      </div>
+    </div>
+    <canvas id="court" tabindex="0" aria-label="青陣と赤陣の競技コート"></canvas>
+    <div id="pit-notice" data-state="repairing" hidden>
+      <strong id="pit-title" role="status"></strong>
+      <div id="pit-countdown">残り <span id="pit-seconds"></span> 秒</div>
+      <button id="pit-action" type="button" hidden>再スタート <kbd>P</kbd></button>
+    </div>
+    <p id="status" role="status"></p>
+  </div>
+  <aside class="match-sidebar" aria-label="得点と操作">
+    <div class="scores">
+      <div style="--team:#267eb8"><strong>青 <output id="blue-score">0 点</output></strong><small id="blue-breakdown"></small><small id="blue-spec"></small><small id="blue-state"></small></div>
+      <div id="red-card" style="--team:#b54b4a"><strong>赤 <output id="red-score">0 点</output></strong><small id="red-breakdown"></small><small id="red-spec"></small><small id="red-state"></small></div>
+    </div>
+    <div class="match-key">
+      <h2>操作</h2>
+      <p><kbd>矢印</kbd> 走行<br><kbd>Q / E</kbd> 下降 / 上昇<br>フォークを合わせ、上げて回収・下げて荷下ろし</p>
+    </div>
+    <div class="match-key"><h2>得点</h2><small><span style="color:#74920a" aria-hidden="true">▬</span> スティック → A・B・C（3点）<br><span style="color:#ad2767" aria-hidden="true">●</span><span style="color:#075cc3" aria-hidden="true">●</span><span style="color:#006b55" aria-hidden="true">●</span> ボール → ボールエリア（1点）</small></div>
+  </aside>
+</section>
+</main>
+<script src="battle-models.js"></script>
+<script src="battle3d.js"></script>
+<script src="battle.js"></script>
+<script src="battle-items.js"></script>
+<script src="qr-generator.js"></script>
+<script src="qr-reader.js"></script>
+<script src="battle-peer.js"></script>
+<script src="battle-qr.js"></script>
+<script src="battle-network.js"></script>
+<script src="battle-rules.js"></script>
+<script src="battle-lobby.js"></script>

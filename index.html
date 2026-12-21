@@ -1,0 +1,2339 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>災害時に資材を効率よく運ぶロボットを開発しよう</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#162f43;background:#eef3f6;--line:#c3d2dc;--teal:#0a6d63}
+*{box-sizing:border-box}body{margin:0}button,select,input{font:inherit;color:inherit}button,select,input[type=number]{min-height:34px;border:1px solid #a8bbc8;border-radius:7px;padding:5px 9px;background:white}button{cursor:pointer;font-weight:650}button:hover{background:#e2f4ef}button:disabled{cursor:default;opacity:.52}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c78028;outline-offset:2px}button[aria-pressed=true]{background:#d9f3eb;border-color:var(--teal)}.primary{color:white;background:var(--teal);border-color:var(--teal)}.primary:hover{background:#08574f}
+header{background:#112e40;color:white}.shell{max-width:1480px;margin:auto;padding:14px 21px}.bar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.bar strong{font-size:1.2rem}.bar a{color:#c2ece8}
+h1{font-size:clamp(1.45rem,3vw,2.05rem);margin:2px 0 5px}h2{font-size:1rem;margin:0 0 8px}p{line-height:1.5;margin:0 0 9px}.lead{color:#39596d}.layout{display:grid;grid-template-columns:minmax(175px,210px) minmax(0,1fr) minmax(250px,300px);gap:12px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:11px;min-width:0;overflow:hidden}.pad{padding:12px}.parts{display:grid;gap:6px}.parts button{text-align:left;cursor:grab;touch-action:none}.parts button:active{cursor:grabbing}.target{width:auto;min-width:52px;padding:3px 6px;border-radius:7px;white-space:nowrap}.drop-hot{outline:3px solid #ffb344}.parts canvas{float:left;width:64px;height:31px;margin:2px 8px 1px 0}.parts small{display:block;font-weight:450;color:#48687b}.hint{font-size:.85rem;color:#3f5d71}.toolbar,.actions{display:flex;gap:6px;flex-wrap:wrap}.toolbar{justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}.toolbar h2{margin:0}.scene{position:relative}.scene canvas{display:block;width:100%;height:clamp(360px,45vw,620px);touch-action:none;cursor:grab}.scene canvas:active{cursor:grabbing}.markers{position:absolute;inset:0;pointer-events:none}.hole{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border-radius:50%;width:26px;min-height:26px;padding:0;font-size:.69rem;border:2px solid #13776e;background:#edfffa}.hole.target{width:max-content;min-height:26px}.hole:disabled{pointer-events:none;background:#e9ecee;border-color:#657582;opacity:.72}.status{margin:0;padding:9px 11px;border-top:1px solid var(--line);min-height:44px;background:#f0f6f9}.status[data-kind=bad]{background:#fff0e3;color:#733e16}.status[data-kind=good]{background:#dff4e9;color:#164f37}.fields{display:grid;gap:6px;margin-bottom:9px}.fields label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem}.fields :is(input,select){max-width:74%;min-width:0}.fields input[type=number]{width:83px}.section+.section{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.readout{font-size:.95rem;font-weight:700;margin-top:6px}.list{display:grid;gap:4px;margin-top:8px}.row{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:.83rem}.row button{font-size:.77rem;min-height:25px}.foot{margin-top:12px}.selection{font-weight:700}.view-buttons{display:flex;gap:5px;flex-wrap:wrap}.view-buttons button{font-size:.83rem;min-height:29px}
+@media(max-width:1050px){.layout{grid-template-columns:175px minmax(0,1fr)}.settings{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.section+.section{margin:0;padding:0 0 0 10px;border-top:0;border-left:1px solid var(--line)}}
+@media(max-width:620px){.shell{padding:10px}.layout{grid-template-columns:1fr}.parts{grid-template-columns:repeat(2,1fr)}.settings{grid-template-columns:1fr}.section+.section{padding:10px 0 0;border:0;border-top:1px solid var(--line)}}
+
+@media(max-width:620px){
+  .layout>aside:first-child{position:sticky;top:0;z-index:3;box-shadow:0 2px 7px #17364b20}
+  .layout>aside:first-child h2{margin:0 0 4px}
+  .parts{gap:4px}.parts button{padding:4px 6px;font-size:.8rem;min-height:28px;text-align:center}
+  .parts small,.layout>aside:first-child>p.hint{display:none}
+  .layout>aside:first-child .actions{margin-top:5px}.layout>aside:first-child .actions button{font-size:.8rem;min-height:27px}
+  .layout>aside:first-child details{margin-top:4px!important}
+  .layout>aside:first-child details[open]{max-height:28vh;overflow:auto}
+  .scene canvas{height:300px}
+}
+
+.link-handle{touch-action:none;cursor:grab;background:#fff3d9;border-color:#a76c23}.link-handle:active{cursor:grabbing}.drag-preview canvas{width:64px;height:31px;vertical-align:middle;margin-right:6px}.drag-preview{position:fixed;z-index:10;pointer-events:none;padding:5px 8px;border:1px solid #388e81;background:#e4fcf4;color:#11534b;border-radius:6px;font-size:.84rem;font-weight:700;transform:translate(13px,15px)}
+@media(min-width:621px) and (max-width:1050px){
+  .parts{gap:4px}.parts button{padding:4px 6px;font-size:.83rem;min-height:29px}.parts small{display:none}
+}
+.fields[hidden]{display:none}.layout.examples-only{grid-template-columns:minmax(0,1fr) minmax(250px,300px)}
+.layout.examples-only>aside:first-child{display:none}
+.layout.examples-only .settings{grid-column:auto;display:block}
+.layout.examples-only .settings>.section+.section{border:0;padding:0;margin:0}
+@media(max-width:760px){.layout.examples-only{grid-template-columns:1fr}}
+
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header .shell{padding:6px 12px}.bar strong{font-size:.95rem}
+main.shell{width:100%;margin:0 auto;flex:1;min-height:0;padding:8px 12px;display:flex;flex-direction:column;gap:7px}
+.example-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;flex:none}
+.example-toolbar h1{font-size:1.15rem;margin:0}.example-toolbar p{margin:0}
+.layout,.layout.examples-only{flex:1;min-height:0;align-items:stretch;gap:7px}
+.layout{grid-template-columns:minmax(132px,176px) minmax(0,1fr) minmax(205px,250px)}
+.layout.examples-only{grid-template-columns:minmax(0,1fr) minmax(205px,250px)}
+.layout>section.panel{display:flex;flex-direction:column;min-height:0}
+.scene{flex:1;min-height:0}.scene canvas{height:100%}
+.layout>aside:first-child{position:static;overflow:auto}
+.settings,.layout.examples-only .settings{display:flex;flex-direction:column;grid-column:auto;min-height:0;overflow:auto}
+.settings .section{min-width:0}.settings>.section:first-child{display:flex;flex-direction:column;min-height:0}
+.settings>.section:last-child{flex:none}
+.settings .list{min-height:0;overflow:auto}
+.settings .section+.section{margin-top:6px;padding:6px 0 0;border:0;border-top:1px solid var(--line)}
+.pad{padding:7px}.toolbar{padding:4px 7px}.scene~.status{min-height:0;padding:4px 7px}
+button,select,input[type=number]{min-height:27px;padding:3px 6px;font-size:.85rem}
+.parts button{min-height:33px}.parts canvas{width:42px;height:23px;margin-right:4px}
+h2,.selection,.fields,.readout,.settings p{margin-bottom:4px}.status{font-size:.8rem}
+.drive-heading{margin-top:5px}.build-toggle{padding:4px 7px}.build-toggle:has(button[hidden]){display:none}
+@media(max-width:760px){
+  main.shell{padding:5px;gap:4px}.example-toolbar h1{font-size:.9rem}
+  .layout,.layout.examples-only{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(100px,1fr) minmax(0,auto);gap:4px}
+  .layout.examples-only{grid-template-rows:minmax(100px,1fr) minmax(0,auto)}
+  .layout>aside:first-child h2{display:none}.parts{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  .parts button{font-size:.72rem}.parts canvas{float:none;display:block;margin:auto;width:36px;height:18px}
+  .settings,.layout.examples-only .settings{max-height:35dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
+  .layout.examples-only .settings{grid-template-columns:1fr}
+  .settings>.section:first-child{display:block;min-height:auto}
+  .settings .section+.section{margin:0;padding:0 0 0 4px;border:0;border-left:1px solid var(--line)}
+}
+
+.layout{grid-template-columns:minmax(200px,245px) minmax(0,1fr) minmax(166px,190px)}
+.layout.examples-only{grid-template-columns:minmax(0,1fr) minmax(166px,190px)}
+.install-panel{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.install-panel .row{flex-wrap:wrap;justify-content:flex-start}
+.install-panel .row span{flex-basis:100%}
+@media(max-width:760px){
+  .layout,.layout.examples-only{grid-template-columns:minmax(0,1fr)}
+  .layout>aside:first-child{max-height:34dvh}
+  .layout>aside:first-child .install-panel h2{display:block}
+  .settings,.layout.examples-only .settings{grid-template-columns:1fr}
+}
+#battle-overlay{position:fixed;inset:0;z-index:20;background:#edf3f6;display:flex;flex-direction:column}
+#battle-overlay[hidden]{display:none}
+#battle-frame{border:0;width:100%;flex:1;min-height:0}
+
+.mission-header{background:radial-gradient(ellipse at 82% 0%,#284c35,transparent 58%),repeating-linear-gradient(90deg,#ffffff09 0 1px,transparent 1px 32px),#112923;border-bottom:3px solid #a4c949}
+.mission-header .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;padding:9px 14px}
+.mission-header h1{margin:0;font-size:clamp(1.03rem,2.25vw,1.95rem);line-height:1.35;letter-spacing:.025em;text-wrap:balance}
+.lab-logo{width:64px;height:54px;display:grid;place-items:center;background:#fff;border-radius:8px;overflow:hidden}
+.lab-logo img{width:85px;height:85px;max-width:none;transform:translate(-10px,-15px)}
+#open-battle{background:#cfef82;border-color:#cfef82;color:#18321b;padding:7px 11px;font-weight:800}
+#open-battle:hover{background:#e7ffae}
+.example-toolbar{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.layout>.panel{box-shadow:0 2px 9px #142f4010}
+@media(max-width:700px){
+  .mission-header .bar{gap:5px 8px;padding:5px 8px;grid-template-columns:auto 1fr}
+  #open-battle{grid-column:2;justify-self:start;padding:3px 7px}
+  .lab-logo{grid-row:span 2}
+}
+
+body{background:#dfeaec}
+#open-battle{display:flex;align-items:center;gap:10px;min-height:40px;border-radius:10px;padding:6px 10px 6px 15px;font-size:clamp(.95rem,1.55vw,1.18rem);box-shadow:0 0 0 3px #d8f78330,0 5px 16px #0b201e75}
+#open-battle span{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:#214432;color:#fff}
+.example-toolbar{background:#1c393e;color:#f2faf8;border-color:#1c393e;padding:5px 8px}
+.example-toolbar label{margin-right:5px;font-weight:750}
+.example-toolbar :is(select,button){color:#173b3b}
+.layout>.panel{border-color:#9fbec6;border-radius:10px}
+.layout :is(.toolbar,.install-panel,.settings>.section){border-color:#c9dfe2}
+.toolbar{color:#f1fbfa;background:#233e48;padding:7px 8px}
+.toolbar button{color:#193a42}
+.pad h2{color:#214e50;font-size:.88rem;letter-spacing:.05em}
+.parts button{background:#f4faf9;border-color:#bad4d5;border-left:3px solid #579197}
+.parts button:hover,.parts button[aria-pressed=true]{background:#dcf1e9;border-color:#16877a}
+.settings .readout{margin-top:8px;padding:7px;border-radius:7px;background:#eaf4f4;color:#15494a;font-size:.83rem}
+.settings .readout output{font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:700px){#open-battle{min-height:28px;padding:2px 6px 2px 8px}#open-battle span{width:22px;height:22px}}
+</style>
+</head>
+<body>
+<header class="mission-header"><div class="shell bar">
+  <span class="lab-logo"><img src="endo-lab-logo.png" alt="ENDO LAB"></span>
+  <h1>災害時に資材を効率よく運ぶロボットを開発しよう</h1>
+  <button id="open-battle" type="button" aria-label="デジタルロボットコンテストへ">ロボコンへ <span aria-hidden="true">→</span></button>
+</div></header>
+<main class="shell">
+<div class="example-toolbar">
+<p><label for="arm-example">作品例</label> <select id="arm-example"><option value="free">自由設計</option><option value="links">平行リンク式（プラピン）</option><option value="pulley">プーリー巻き上げ式</option><option value="direct">直結アーム式</option><option value="rack">ラック・ピニオン式</option></select></p><div id="replace-draft" hidden><p>現在の自由設計をこの作例で置き換えますか？</p><button id="replace-confirm" type="button">置き換える</button> <button id="replace-cancel" type="button">取り消し</button></div><button id="edit-in-free" type="button" hidden>この作例を自由設計で編集</button><p id="rack-fabrication" hidden><a href="製作データ_ラック直結/index.html" style="color:inherit">ラック直結式の部品表・組み立て・加工データ</a></p></div>
+<div class="layout" id="workbench">
+<aside class="panel pad"><h2>部品棚</h2><div class="parts">
+<button type="button" data-part="angle">L字金具<small>土台に固定し、縦の穴にリンクを取り付け</small></button>
+<button type="button" data-part="50">50 mmリンク<small>9穴・5 mmピッチ</small></button>
+<button type="button" data-part="75">75 mmリンク<small>14穴・5 mmピッチ</small></button>
+<button type="button" data-part="100">100 mmリンク<small>19穴・5 mmピッチ</small></button>
+</div>
+
+<div class="actions"><button type="button" id="example">完成ロボット</button><button type="button" id="reset">車体に戻す</button></div>
+<section class="section install-panel"><h2>取り付け</h2><p class="selection" id="selected"></p><div class="fields" id="fields"></div><div class="actions"><button type="button" id="place" class="primary">取り付け</button></div><div class="list" id="installed" aria-label="取り付けた部品"></div></section>
+</aside>
+<section class="panel"><div class="toolbar"><h2>3D作業台</h2><div class="view-buttons">
+<button type="button" id="iso">斜め</button><button type="button" id="top">上面・取付穴</button><button type="button" id="side">側面・昇降</button>
+</div></div><div class="scene"><canvas id="scene" tabindex="0" aria-label="車体、土台の穴、リンク機構の3Dモデル"></canvas><div class="markers" id="markers"></div></div>
+<div class="actions build-toggle"><button id="show-build" type="button">3D組み立て手順</button></div>
+<div id="build-controls" hidden style="padding:0 8px 8px"><p id="build-label" aria-live="polite"></p>
+<button id="build-prev" type="button">前へ</button> <button id="build-next" type="button">次へ</button> <button id="build-replay" type="button" hidden>ボルトとナットの挿入を再生</button> <button id="build-end" type="button">完成表示へ</button></div>
+<p class="status" id="status" role="status"></p></section>
+<aside class="panel pad settings">
+
+<section class="section"><h2>動作テスト</h2><div class="fields" id="link-motion-controls">
+<label>クランクの連結穴 <select id="crank-radius"><option value="5">約 5 mm</option><option value="10">約 10 mm</option><option value="15" selected>約 15 mm</option></select></label>
+<label>クランクの開始角 <input type="number" id="start" min="-180" max="180" step="1" value="-4"></label>
+<label>回転方向 <select id="direction"><option value="1">反時計回り</option><option value="-1">時計回り</option></select></label>
+</div><div class="actions"><button type="button" id="run" class="primary">上昇</button><button type="button" id="lower">下降</button><button type="button" id="stop">停止</button><button type="button" id="home">開始位置へ</button></div>
+<p class="readout">上昇量 <output id="rise">―</output><br>フォーク下面（床から） <output id="clearance">―</output></p><p class="hint" id="travel"></p>
+<h2 class="drive-heading">走行</h2><div class="actions"><button type="button" id="forward">前進</button><button type="button" id="reverse">後退</button><button type="button" id="left">左旋回</button><button type="button" id="right">右旋回</button><button type="button" id="drive-home">走行位置を戻す</button></div><p class="hint" id="drive-status">走行距離 0 mm</p>
+</section>
+</aside></div>
+
+</main>
+<div id="battle-overlay" hidden>
+<iframe id="battle-frame" allow="camera" title="デジタルロボットコンテスト"></iframe></div>
+<script src="製作データ_ラック直結/assembly_meshes.js"></script>
+<script>
+'use strict';
+const base = {"outline":[[8.0,0.0],[6.13,0.12],[4.5,0.5],[3.13,1.12],[2.0,2.0],[1.13,3.12],[0.5,4.5],[0.13,6.12],[0.0,8.0],[0.0,97.0],[0.1,98.94],[0.41,100.79],[0.92,102.53],[1.63,104.16],[2.54,105.69],[3.66,107.11],[4.98,108.43],[6.51,109.65],[28.49,125.35],[30.14,126.44],[31.84,127.38],[33.58,128.18],[35.37,128.83],[37.21,129.34],[39.09,129.71],[41.02,129.92],[43.0,130.0],[137.0,130.0],[138.98,129.92],[140.91,129.71],[142.79,129.34],[144.63,128.83],[146.42,128.18],[148.16,127.38],[149.86,126.44],[151.51,125.35],[173.49,109.65],[175.02,108.43],[176.34,107.11],[177.46,105.69],[178.37,104.16],[179.08,102.53],[179.59,100.79],[179.9,98.94],[180.0,97.0],[180.0,8.0],[179.88,6.12],[179.5,4.5],[178.88,3.12],[178.0,2.0],[176.88,1.12],[175.5,0.5],[173.88,0.12],[172.0,0.0],[8.0,0.0]],"holes":[{"x":10.0005,"y":8.0005,"outline":[[12.5009,7.9975],[12.4113,8.6623],[12.1586,9.26],[11.7668,9.7668],[11.26,10.1586],[10.6623,10.4113],[9.9975,10.5009],[9.3332,10.4113],[8.7365,10.1586],[8.2311,9.7668],[7.8408,9.26],[7.5891,8.6623],[7.5,7.9975],[7.5891,7.3332],[7.8408,6.7365],[8.2311,6.2311],[8.7365,5.8408],[9.3332,5.5891],[9.9975,5.5],[10.6623,5.5891],[11.26,5.8408],[11.7668,6.2311],[12.1586,6.7365],[12.4113,7.3332],[12.5009,7.9975]]},{"x":25.0005,"y":8.0005,"outline":[[27.5009,7.9975],[27.4113,8.6623],[27.1586,9.26],[26.7668,9.7668],[26.26,10.1586],[25.6623,10.4113],[24.9975,10.5009],[24.3332,10.4113],[23.7365,10.1586],[23.2311,9.7668],[22.8408,9.26],[22.5891,8.6623],[22.5,7.9975],[22.5891,7.3332],[22.8408,6.7365],[23.2311,6.2311],[23.7365,5.8408],[24.3332,5.5891],[24.9975,5.5],[25.6623,5.5891],[26.26,5.8408],[26.7668,6.2311],[27.1586,6.7365],[27.4113,7.3332],[27.5009,7.9975]]},{"x":155.0005,"y":8.0005,"outline":[[157.5009,7.9975],[157.4113,8.6623],[157.1586,9.26],[156.7668,9.7668],[156.26,10.1586],[155.6623,10.4113],[154.9975,10.5009],[154.3332,10.4113],[153.7365,10.1586],[153.2311,9.7668],[152.8408,9.26],[152.5891,8.6623],[152.5,7.9975],[152.5891,7.3332],[152.8408,6.7365],[153.2311,6.2311],[153.7365,5.8408],[154.3332,5.5891],[154.9975,5.5],[155.6623,5.5891],[156.26,5.8408],[156.7668,6.2311],[157.1586,6.7365],[157.4113,7.3332],[157.5009,7.9975]]},{"x":170.0005,"y":8.0005,"outline":[[172.5009,7.9975],[172.4113,8.6623],[172.1586,9.26],[171.7668,9.7668],[171.26,10.1586],[170.6623,10.4113],[169.9975,10.5009],[169.3332,10.4113],[168.7365,10.1586],[168.2311,9.7668],[167.8408,9.26],[167.5891,8.6623],[167.5,7.9975],[167.5891,7.3332],[167.8408,6.7365],[168.2311,6.2311],[168.7365,5.8408],[169.3332,5.5891],[169.9975,5.5],[170.6623,5.5891],[171.26,5.8408],[171.7668,6.2311],[172.1586,6.7365],[172.4113,7.3332],[172.5009,7.9975]]},{"x":82.5005,"y":30.0001,"outline":[[85.0009,30.003],[84.9113,29.3382],[84.6586,28.7405],[84.2668,28.2337],[83.76,27.8419],[83.1623,27.5892],[82.4975,27.4996],[81.8332,27.5892],[81.2365,27.8419],[80.7311,28.2337],[80.3408,28.7405],[80.0891,29.3382],[80.0,30.003],[80.0891,30.6673],[80.3408,31.264],[80.7311,31.7694],[81.2365,32.1597],[81.8332,32.4114],[82.4975,32.5005],[83.1623,32.4114],[83.76,32.1597],[84.2668,31.7694],[84.6586,31.264],[84.9113,30.6673],[85.0009,30.003]]},{"x":97.5005,"y":30.0001,"outline":[[100.0009,30.003],[99.9113,29.3382],[99.6586,28.7405],[99.2668,28.2337],[98.76,27.8419],[98.1623,27.5892],[97.4975,27.4996],[96.8332,27.5892],[96.2365,27.8419],[95.7311,28.2337],[95.3408,28.7405],[95.0891,29.3382],[95.0,30.003],[95.0891,30.6673],[95.3408,31.264],[95.7311,31.7694],[96.2365,32.1597],[96.8332,32.4114],[97.4975,32.5005],[98.1623,32.4114],[98.76,32.1597],[99.2668,31.7694],[99.6586,31.264],[99.9113,30.6673],[100.0009,30.003]]},{"x":10.0005,"y":60.0005,"outline":[[12.5009,59.9975],[12.4113,60.6623],[12.1586,61.26],[11.7668,61.7668],[11.26,62.1586],[10.6623,62.4113],[9.9975,62.5009],[9.3332,62.4113],[8.7365,62.1586],[8.2311,61.7668],[7.8408,61.26],[7.5891,60.6623],[7.5,59.9975],[7.5891,59.3332],[7.8408,58.7365],[8.2311,58.2311],[8.7365,57.8408],[9.3332,57.5891],[9.9975,57.5],[10.6623,57.5891],[11.26,57.8408],[11.7668,58.2311],[12.1586,58.7365],[12.4113,59.3332],[12.5009,59.9975]]},{"x":170.0005,"y":60.0005,"outline":[[172.5009,59.9975],[172.4113,60.6623],[172.1586,61.26],[171.7668,61.7668],[171.26,62.1586],[170.6623,62.4113],[169.9975,62.5009],[169.3332,62.4113],[168.7365,62.1586],[168.2311,61.7668],[167.8408,61.26],[167.5891,60.6623],[167.5,59.9975],[167.5891,59.3332],[167.8408,58.7365],[168.2311,58.2311],[168.7365,57.8408],[169.3332,57.5891],[169.9975,57.5],[170.6623,57.5891],[171.26,57.8408],[171.7668,58.2311],[172.1586,58.7365],[172.4113,59.3332],[172.5009,59.9975]]},{"x":42.4996,"y":67.0005,"outline":[[44.9996,67.0005],[44.9102,66.3361],[44.6581,65.739],[44.2671,65.233],[43.7611,64.842],[43.164,64.5899],[42.4996,64.5005],[41.8352,64.5899],[41.2381,64.842],[40.7321,65.233],[40.3411,65.739],[40.089,66.3361],[39.9996,67.0005],[40.089,67.6649],[40.3411,68.262],[40.7321,68.768],[41.2381,69.159],[41.8352,69.4111],[42.4996,69.5005],[43.164,69.4111],[43.7611,69.159],[44.2671,68.768],[44.6581,68.262],[44.9102,67.6649],[44.9996,67.0005]]},{"x":52.4996,"y":67.0005,"outline":[[54.9996,67.0005],[54.9102,66.3361],[54.6581,65.739],[54.2671,65.233],[53.7611,64.842],[53.164,64.5899],[52.4996,64.5005],[51.8352,64.5899],[51.2381,64.842],[50.7321,65.233],[50.3411,65.739],[50.089,66.3361],[49.9996,67.0005],[50.089,67.6649],[50.3411,68.262],[50.7321,68.768],[51.2381,69.159],[51.8352,69.4111],[52.4996,69.5005],[53.164,69.4111],[53.7611,69.159],[54.2671,68.768],[54.6581,68.262],[54.9102,67.6649],[54.9996,67.0005]]},{"x":127.4996,"y":67.0005,"outline":[[129.9996,67.0005],[129.9102,66.3361],[129.6581,65.739],[129.2671,65.233],[128.7611,64.842],[128.164,64.5899],[127.4996,64.5005],[126.8352,64.5899],[126.2381,64.842],[125.7321,65.233],[125.3411,65.739],[125.089,66.3361],[124.9996,67.0005],[125.089,67.6649],[125.3411,68.262],[125.7321,68.768],[126.2381,69.159],[126.8352,69.4111],[127.4996,69.5005],[128.164,69.4111],[128.7611,69.159],[129.2671,68.768],[129.6581,68.262],[129.9102,67.6649],[129.9996,67.0005]]},{"x":137.4983,"y":66.9999,"outline":[[139.9983,66.9999],[139.9089,66.3355],[139.6568,65.7384],[139.2658,65.2324],[138.7598,64.8414],[138.1627,64.5893],[137.4983,64.4999],[136.8339,64.5893],[136.2368,64.8414],[135.7308,65.2324],[135.3398,65.7384],[135.0877,66.3355],[134.9983,66.9999],[135.0877,67.6643],[135.3398,68.2614],[135.7308,68.7674],[136.2368,69.1584],[136.8339,69.4105],[137.4983,69.4999],[138.1627,69.4105],[138.7598,69.1584],[139.2658,68.7674],[139.6568,68.2614],[139.9089,67.6643],[139.9983,66.9999]]},{"x":82.5005,"y":82.0001,"outline":[[85.0009,82.003],[84.9113,81.3382],[84.6586,80.7405],[84.2668,80.2337],[83.76,79.8419],[83.1623,79.5892],[82.4975,79.4996],[81.8332,79.5892],[81.2365,79.8419],[80.7311,80.2337],[80.3408,80.7405],[80.0891,81.3382],[80.0,82.003],[80.0891,82.6673],[80.3408,83.264],[80.7311,83.7694],[81.2365,84.1597],[81.8332,84.4114],[82.4975,84.5005],[83.1623,84.4114],[83.76,84.1597],[84.2668,83.7694],[84.6586,83.264],[84.9113,82.6673],[85.0009,82.003]]},{"x":97.5,"y":82.0005,"outline":[[100,82.0005],[99.9106,81.3361],[99.6585,80.739],[99.2675,80.233],[98.7615,79.842],[98.1644,79.5899],[97.5,79.5005],[96.8356,79.5899],[96.2385,79.842],[95.7325,80.233],[95.3415,80.739],[95.0894,81.3361],[95.0,82.0005],[95.0894,82.6649],[95.3415,83.262],[95.7325,83.768],[96.2385,84.159],[96.8356,84.4111],[97.5,84.5005],[98.1644,84.4111],[98.7615,84.159],[99.2675,83.768],[99.6585,83.262],[99.9106,82.6649],[100.0,82.0005]]},{"x":78.5005,"y":92.0005,"outline":[[81.0009,91.9975],[80.9113,92.6623],[80.6586,93.26],[80.2668,93.7668],[79.76,94.1586],[79.1623,94.4113],[78.4975,94.5009],[77.8332,94.4113],[77.2365,94.1586],[76.7311,93.7668],[76.3408,93.26],[76.0891,92.6623],[76.0,91.9975],[76.0891,91.3332],[76.3408,90.7365],[76.7311,90.2311],[77.2365,89.8408],[77.8332,89.5891],[78.4975,89.5],[79.1623,89.5891],[79.76,89.8408],[80.2668,90.2311],[80.6586,90.7365],[80.9113,91.3332],[81.0009,91.9975]]},{"x":101.5005,"y":92.0005,"outline":[[104.0009,91.9975],[103.9113,92.6623],[103.6586,93.26],[103.2668,93.7668],[102.76,94.1586],[102.1623,94.4113],[101.4975,94.5009],[100.8332,94.4113],[100.2365,94.1586],[99.7311,93.7668],[99.3408,93.26],[99.0891,92.6623],[99.0,91.9975],[99.0891,91.3332],[99.3408,90.7365],[99.7311,90.2311],[100.2365,89.8408],[100.8332,89.5891],[101.4975,89.5],[102.1623,89.5891],[102.76,89.8408],[103.2668,90.2311],[103.6586,90.7365],[103.9113,91.3332],[104.0009,91.9975]]},{"x":78.5005,"y":120.0005,"outline":[[81.0009,119.9975],[80.9113,120.6623],[80.6586,121.26],[80.2668,121.7668],[79.76,122.1586],[79.1623,122.4113],[78.4975,122.5009],[77.8332,122.4113],[77.2365,122.1586],[76.7311,121.7668],[76.3408,121.26],[76.0891,120.6623],[76.0,119.9975],[76.0891,119.3332],[76.3408,118.7365],[76.7311,118.2311],[77.2365,117.8408],[77.8332,117.5891],[78.4975,117.5],[79.1623,117.5891],[79.76,117.8408],[80.2668,118.2311],[80.6586,118.7365],[80.9113,119.3332],[81.0009,119.9975]]},{"x":101.5005,"y":120.0005,"outline":[[104.0009,119.9975],[103.9113,120.6623],[103.6586,121.26],[103.2668,121.7668],[102.76,122.1586],[102.1623,122.4113],[101.4975,122.5009],[100.8332,122.4113],[100.2365,122.1586],[99.7311,121.7668],[99.3408,121.26],[99.0891,120.6623],[99.0,119.9975],[99.0891,119.3332],[99.3408,118.7365],[99.7311,118.2311],[100.2365,117.8408],[100.8332,117.5891],[101.4975,117.5],[102.1623,117.5891],[102.76,117.8408],[103.2668,118.2311],[103.6586,118.7365],[103.9113,119.3332],[104.0009,119.9975]]}]};
+function project([x, y, z], attached = false) {
+  if(attached){
+    const localX=x-driveAxleX, c=Math.cos(drive.heading), sin=Math.sin(drive.heading);
+    x=localX*c-z*sin+driveAxleX+drive.x;
+    z=localX*sin+z*c+drive.z;
+  }
+  x-=drive.x;z-=drive.z;
+  const side = z * Math.sin(yaw) + x * Math.cos(yaw);
+  const depth = z * Math.cos(yaw) - x * Math.sin(yaw);
+  const vertical = (y - 1.04) * Math.cos(tilt) - depth * Math.sin(tilt);
+  return [width * .44 + zoom * side, height * .51 - zoom * vertical,
+    (y - 1.04) * Math.sin(tilt) + depth * Math.cos(tilt)];
+}
+const shades = new Map();
+function shade(color, factor) {
+  const key = color + factor;
+  if (shades.has(key)) return shades.get(key);
+  const rgb = [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(color.slice(i, i + 2), 16) * factor)));
+  const value = 'rgb(' + rgb.join(',') + ')';
+  shades.set(key, value);
+  return value;
+}
+let drawnPart=null;
+function face(vertices, color, factor = 1) {
+  const points = vertices.map(([x,y,z])=>project([x,y,z*armMirror],true));
+  faces.push({ points, part:drawnPart, color: shade(color, factor), depth: points.reduce((sum, p) => sum + p[2], 0) / points.length });
+}
+function prism(outline, lower, upper, color, flat = false) {
+  const map = ([a, b], h) => flat ? [a, h, b] : [a, b, h];
+  const base = outline.map((p) => map(p, lower));
+  const top = outline.map((p) => map(p, upper));
+  face(base, color, .55);
+  for (let i = 0; i < outline.length; i++) {
+    const j = (i + 1) % outline.length;
+    const dx = outline[j][0] - outline[i][0];
+    const dy = outline[j][1] - outline[i][1];
+    face([base[i], base[j], top[j], top[i]], color, .72 + .18 * dx / Math.hypot(dx, dy));
+  }
+  face(top, color, flat ? 1.12 : 1);
+}
+function box(x, y, z, w, h, d, color) {
+  prism([[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]], y-h/2, y+h/2, color, true);
+}
+function wheel(x, y, z, r, d, color, teeth = 0, angle = 0) {
+  const count = teeth ? teeth * 4 : 22;
+  const vertices = Array.from({ length: count }, (_, i) => {
+    const a = angle + i * 2 * Math.PI / count;
+    const radius = r + (teeth ? (i % 4 === 1 || i % 4 === 2 ? .019 : -.019) : 0);
+    return [x + radius * Math.cos(a), y + radius * Math.sin(a)];
+  });
+  prism(vertices, z-d/2, z+d/2, color);
+}
+function beam(p, q, z, color, thickness = .115, depth = .085, perforated = true) {
+  const dx = q.x - p.x;
+  const dy = q.y - p.y;
+  const length = Math.hypot(dx, dy);
+  const x = -dy / length * thickness / 2;
+  const y = dx / length * thickness / 2;
+  const outline = [[p.x+x,p.y+y],[p.x-x,p.y-y],[q.x-x,q.y-y],[q.x+x,q.y+y]];
+  prism(outline, z-depth/2, z+depth/2, color);
+  if (perforated) {
+    const count = Math.floor(length / .14);
+    for (let i = 1; i < count; i++) {
+      const px = p.x + dx * i / count;
+      const py = p.y + dy * i / count;
+      for (const side of [-1, 1]) wheel(px, py, z + side * (depth/2 + .002), .023, .002, '#162933');
+    }
+  }
+}
+function gridLine(a, b, color) {
+  const [x, y] = project(a);
+  const [endX, endY] = project(b);
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+}
+
+const $ = id => document.getElementById(id);
+const canvas = $('scene');
+const ctx = canvas.getContext('2d');
+const tireRadius = .26;
+let armExample='links', exampleStroke=0, exampleFrame=0, buildStages=null, buildStep=0;
+const drive={x:0,z:0,heading:0,distance:0,spin:[0,0]};
+const wheelTrack=2.08;
+let driveGeneration=0;
+const baseTop = tireRadius + .12 + .03;
+function insideOutline(x,y) {
+  let inside=false;
+  for(let i=0,j=base.outline.length-1;i<base.outline.length;j=i++){
+    const [ax,ay]=base.outline[i], [bx,by]=base.outline[j];
+    if((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
+  }
+  return inside;
+}
+const fixedHole=(x,y)=>x<=30&&y<=60 || x>=150&&y<=60 || x>=80&&x<=100&&y>=100;
+const armMounts=base.holes.filter(h=>(Math.abs(h.x-82.5)<.02||Math.abs(h.x-97.5)<.02)&&
+  (Math.abs(h.y-30)<.02||Math.abs(h.y-82)<.02));
+const wheelMounts=[10,170].map((outer,i)=>{
+  const inner=i?155:25;
+  const holes=base.holes.filter(h=>(Math.abs(h.x-outer)<.02&&(Math.abs(h.y-8)<.02||Math.abs(h.y-60)<.02))||
+    (Math.abs(h.x-inner)<.02&&Math.abs(h.y-8)<.02));
+  return {holes,width:(inner+outer)/2,shaftAhead:Math.min(...holes.map(h=>h.y))+17,side:i?1:-1};
+});
+const driveAxleX=(wheelMounts[0].shaftAhead-65)/100;
+const uprightMounts=base.holes.filter(h=>Math.abs(h.y-67)<.02&&[42.5,52.5,127.5,137.5].some(x=>Math.abs(x-h.x)<.02));
+const casterMounts=base.holes.filter(h=>[78.5,101.5].some(x=>Math.abs(x-h.x)<.02)&&[92,120].some(y=>Math.abs(y-h.y)<.02));
+const hardwareMounts=[...armMounts,...casterMounts,...wheelMounts.flatMap(mount=>mount.holes)];
+const gearbox={part:'gearbox',shaft:{x:75,y:12,z:127.5}};
+const crank={radius:15};
+const occupied=new Set();
+base.holes=[];
+for(let y=10;y<=120;y+=10)for(let x=10;x<=170;x+=10){
+  if(![[-3,-3],[3,-3],[-3,3],[3,3]].every(([dx,dy])=>insideOutline(x+dx,y+dy)))continue;
+  if([...hardwareMounts,...uprightMounts].some(h=>Math.hypot(h.x-x,h.y-y)<5))continue;
+  if(fixedHole(x,y))occupied.add(base.holes.length);
+  const outline=Array.from({length:12},(_,i)=>[x+2.5*Math.cos(i*Math.PI/6),y+2.5*Math.sin(i*Math.PI/6)]);
+  base.holes.push({x,y,outline});
+}
+for(const hole of hardwareMounts){occupied.add(base.holes.length);base.holes.push(hole);}
+base.holes.push(...uprightMounts);
+const holeAt=(x,y)=>base.holes.findIndex(h=>Math.abs(h.x-x)<.02&&Math.abs(h.y-y)<.02);
+const mountPart=id=>['bracket','angle'].includes(id);
+const names={bracket:'L字金具',angle:'L字金具',fork:'フォーク'};
+let dragging=false, dropTarget=null;
+const blockedHole=i=>occupied.has(i)||supports.some(s=>s.hole===i);
+const roleName={drive:'クランク',fixed:'固定アーム',rocker:'上下の平行リンク',upper:'上側リンク',coupler:'伝達リンク'};
+const fixedArm={length:50,start:1,end:9};
+const parallelCoupler={length:50,start:3,end:6};
+const parallelPickup=30;
+const parallelStart=49;
+const verticalGap=35; // 1st to 8th hole, 5 mm pitch.
+let armMirror=1;
+const partButtons = Array.from(document.querySelectorAll('[data-part]'));
+const angleUnit = Math.PI/180;
+let width, height, zoom, faces = [];
+let yaw = -.40, tilt = .39, pointer, view = 'iso';
+let chosen = '', supports = [gearbox], links = {}, fork = false, forkDrop = 0;
+let angle = -4, rest = null, running = false, power = 0, rise = null, reachedDirection = 0, runStartAngle = 0, startAngle = -90, lowering = false, blockedBy = '';
+let pendingDraw = false;
+
+function xz(x,y) { return [(y-65)/100,(x-90)/100]; }
+function armXZ(x,y) { return xz(x,y); }
+function supportPoint(support, extended=true) {
+  if(support.part==='gearbox')return support.shaft;
+  const hole=base.holes[support.hole];
+  return {x:Math.round(hole.y*2)/2,y:support.height+(extended&&support.extension?span(support.extension):0),z:Math.round(hole.x*2)/2};
+}
+function holeCount(length) { return length/5-1; }
+function span(link) { return Math.abs(link.end-link.start)*5; }
+
+function armFrom(center,length,degrees) {
+  const theta = degrees*angleUnit;
+  return {x:center.x+length*Math.cos(theta),y:center.y+length*Math.sin(theta),z:center.z};
+}
+
+const lanes = { extension:-7, drive:-13, fixed:-9, rocker:-3, upper:-3, coupler:-6 };
+const forkBottom = C => C.y - forkDrop - 6;
+const forkUprightLength = () => forkDrop + verticalGap <= 45 ? 50 : 100;
+const forkCrossbarLength = 75;
+const forkBracketHole = 5;
+const forkProngOffset = 15;
+const outlineBox=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+
+function intersects(a,b){
+  for(const shape of [a,b])for(let i=0;i<shape.length;i++){
+    const from=shape[i],to=shape[(i+1)%shape.length];
+    const nx=from[1]-to[1],ny=to[0]-from[0];
+    const pa=a.map(([x,y])=>nx*x+ny*y),pb=b.map(([x,y])=>nx*x+ny*y);
+    if(Math.max(...pa)<=Math.min(...pb)||Math.max(...pb)<=Math.min(...pa))return false;
+  }
+  return true;
+}
+
+function linkBody(link,p,q){
+  if(link===crank){
+    const ux=(q.x-p.x)/crank.radius,uy=(q.y-p.y)/crank.radius;
+    return outlineBox(-4,-4,18,4).map(([x,y])=>[p.x+x*ux-y*uy,p.y+x*uy+y*ux]);
+  }
+  const unit=(link.end-link.start)*5;
+  const ux=(q.x-p.x)/unit,uy=(q.y-p.y)/unit;
+  return outlineBox(-link.start*5,-5,link.length-link.start*5,5)
+    .map(([x,y])=>[p.x+x*ux-y*uy,p.y+x*uy+y*ux]);
+}
+
+function collision(endpoints,C){
+  const bodies=Object.entries(endpoints).map(([name,[p,q]])=>({
+    name, z:[p.z+lanes[name],p.z+lanes[name]+(name==='drive'?4:3)], shape:linkBody(name==='drive'?crank:name==='fixed'?fixedArm:name==='upper'?links.rocker:links[name],p,q)
+  }));
+  const collides=(a,b)=>a.z[0]<b.z[1]&&b.z[0]<a.z[1]&&intersects(a.shape,b.shape);
+  const obstacles=[];
+  for(const [index,support] of supports.entries()){
+    if(support.part==='gearbox')continue;
+    const p=supportPoint(support,false);
+    obstacles.push({name:'支点 '+(index?'D':'A')+' の金具',z:[p.z,p.z+3],shape:outlineBox(p.x-5,0,p.x+5,p.y+verticalGap)});
+  }
+  for(const body of bodies){
+    const bottom=Math.min(...body.shape.map(p=>p[1]));
+    if(bottom<0)return roleName[body.name]+'が土台に当たります。';
+    const fixed=obstacles.find(o=>collides(body,o));
+    if(fixed)return roleName[body.name]+'が'+fixed.name+'に当たります。';
+  }
+  if(!fork)return '';
+  const y=C.y-forkDrop,halfWidth=C.z-90,x=C.x;
+  if(forkBottom(C)<-baseTop*100)return 'フォークが床に当たります。';
+  const forks=[
+    {name:'フォークの横桟',z:[90-forkCrossbarLength/2,90+forkCrossbarLength/2],shape:outlineBox(x-5,y-3,x+5,y)},
+    ...[-1,1].map(side=>({
+      name:'フォークの爪',z:[85+side*(halfWidth-forkProngOffset),95+side*(halfWidth-forkProngOffset)],
+      shape:outlineBox(x-5,y-6,x+95,y-3)
+    })),
+    ...[-1,1].map(side=>{
+      const z=90+side*halfWidth;
+      return {name:'フォークの縦リンク',z:[Math.min(z,z+3*side),Math.max(z,z+3*side)],
+        shape:outlineBox(x-5,y,x+5,y+forkUprightLength())};
+    })
+  ];
+  const deck={name:'土台',z:[0,180],shape:outlineBox(0,-3,130,0)};
+  if(forks.some(piece=>collides(piece,deck)))return 'フォークが土台に当たります。';
+  for(const piece of forks){
+    const obstacle=[...obstacles,...bodies.filter(body=>body.name==='drive')].find(o=>collides(piece,o));
+    if(obstacle)return piece.name+'が'+(roleName[obstacle.name]||obstacle.name)+'に当たります。';
+  }
+  return '';
+}
+
+function solve(degrees) {
+  blockedBy='';
+  if (supports.length!==2 || !links.rocker || !links.coupler) return null;
+  const A=supportPoint(supports[0]), D=supportPoint(supports[1]);
+  if (Math.abs(A.z-D.z)>.01) return null;
+  const K=armFrom(A,crank.radius,degrees),B=armFrom(A,crank.radius+span(fixedArm),degrees);
+  const dx=B.x-D.x,dy=B.y-D.y,distance=Math.hypot(dx,dy);
+  const rod=span(links.coupler),rocker=span(links.rocker),pickup=parallelPickup;
+  if(rocker<=pickup||distance<=Math.abs(pickup-rod)+.08||distance>=pickup+rod-.08)return null;
+  const along=(pickup*pickup-rod*rod+distance*distance)/(2*distance);
+  const across=Math.sqrt(pickup*pickup-along*along);
+  const P={x:D.x+(along*dx-across*dy)/distance,y:D.y+(along*dy+across*dx)/distance,z:A.z};
+  const C={x:D.x+(P.x-D.x)*rocker/pickup,y:D.y+(P.y-D.y)*rocker/pickup,z:A.z};
+  const upper=p=>({...p,y:p.y+verticalGap});
+  const endpoints={drive:[A,K],fixed:[K,B],rocker:[D,C],upper:[upper(D),upper(C)],coupler:[B,P]};
+  blockedBy=collision(endpoints,C);
+  if(blockedBy)return null;
+  return {A,B,C,D,endpoints};
+}
+
+function report(text,kind='') { $('status').textContent=text; $('status').dataset.kind=kind; }
+function updateRise() {
+  $('rise').textContent=rise===null ? '―' : rise.toFixed(1)+' mm';
+  if(armExample!=='links'){
+    $('clearance').textContent=(exampleStroke*100+3).toFixed(1)+' mm';
+    return;
+  }
+  const pose=rise===null?null:solve(angle);
+  $('clearance').textContent=pose?Math.max(0,forkBottom(pose.C)+baseTop*100).toFixed(1)+' mm':'―';
+}
+function validity() {
+  if (supports.length!==2) return '出力軸 A と同じ列に、固定支点 D を取り付けてください。';
+  if (Math.abs(supportPoint(supports[0]).z-supportPoint(supports[1]).z)>.01)
+    return '支点 A・D を、幅方向の座標が同じ穴に取り付けてください。';
+  if (!links.rocker || !links.coupler) return '上下の平行リンクと、固定アーム先端からの伝達リンクを取り付けてください。';
+  if (!fork) return '継手 C にフォーク台を取り付けてください。';
+  if (!solve(angle)) return (blockedBy||'現在の角度ではリンクが届きません。')+' 穴の組み合わせや開始角を調整してください。';
+  return '';
+}
+function resetMotion() {
+  running=false;
+  const number=$('start').valueAsNumber;
+  angle=Number.isFinite(number)?Math.max(-180,Math.min(180,number)):-90;
+  startAngle=angle;lowering=false;crank.radius=Number($('crank-radius').value)||15;
+  rest=solve(angle);
+  rise=rest&&fork ? 0 : null;
+  reachedDirection=0;
+  updateRise();
+}
+function previewTravel() {
+  const output=$('travel');
+  if(!rest||validity()){output.textContent='';return;}
+  const dir=Math.sign(Number($('direction').value));
+  const maxRise=sign=>{
+    let max=0;
+    for(let step=1;step<=720;step++){
+      const pose=solve(angle+sign*step*.5);
+      if(!pose)break;
+      max=Math.max(max,pose.C.y-rest.C.y);
+    }
+    return max;
+  };
+  const forward=maxRise(dir), reverse=maxRise(-dir);
+  output.textContent='この向きでの最大上昇は約 '+Math.floor(forward)+' mm。'+
+    (forward<60&&reverse>=60?'回転方向を反転すると60 mmに届きます。':
+      forward<60?'60 mmに届かない場合は、リンクの穴や開始角を見直してください。':'');
+}
+function refresh(message) {
+  resetMotion();
+  updateFields();
+  previewTravel();
+  if (message) report(message);
+  else report(validity() || 'リンクがつながりました。始動してフォークの動きを確認できます。');
+  drawSoon();
+}
+
+function selectField(parent,label,id,options) {
+  const wrapper=document.createElement('label');
+  wrapper.append(label);
+  const select=document.createElement('select');
+  select.id=id;
+  for (const [value,text,disabled] of options) {
+    const option=new Option(text,String(value));
+    option.disabled=Boolean(disabled);
+    select.add(option);
+  }
+  wrapper.append(select);
+  parent.append(wrapper);
+  return select;
+}
+function updateFields() {
+  $('selected').textContent=chosen?(names[chosen]||chosen+' mmリンク'):'部品棚から選択';
+  for (const button of partButtons) button.setAttribute('aria-pressed',String(button.dataset.part===chosen));
+  const fields=$('fields');
+  fields.replaceChildren();
+  $('place').disabled=!chosen;
+  if (mountPart(chosen)) {
+    const options=base.holes.map((h,i)=>[i,
+      '穴 '+(i+1)+'（'+h.x.toFixed(1)+', '+h.y.toFixed(1)+'）',
+      blockedHole(i)||Math.abs(h.x-gearbox.shaft.z)>.02]);
+    const picker=selectField(fields,'土台の穴','hole',options);
+    const first=options.find(o=>!o[2]);
+    if(first) picker.value=String(first[0]);
+    $('place').disabled=supports.length===2;
+    if(chosen==='angle'){
+      const socket=selectField(fields,'支点の高さ','angle-hole',[5,10,15,20,25].map(mm=>[mm,mm+' mm']));
+      socket.value='20';
+    }else{
+      const label=document.createElement('label');
+      label.append('支点の高さ (mm)');
+      const height=document.createElement('input');
+      height.id='mount-height';height.type='number';height.min='15';height.max='60';height.step='5';
+      height.value='60';
+      label.append(height);fields.append(label);
+    }
+ } else if (chosen==='fork') {
+    fields.append('取付先は支持リンク先端の継手 C です。');
+    selectField(fields,'取付落差','fork-drop',Array.from({length:13},(_,i)=>[5*i,5*i+' mm']));
+    $('place').disabled=fork||!links.rocker;
+  } else if (chosen) {
+    const count=holeCount(Number(chosen));
+    const roles=Object.entries(roleName).filter(([key])=>key==='rocker'||key==='coupler').map(([key,name])=>[key,name,Boolean(links[key])]);
+    supports.forEach((support,i)=>{
+      if(support.part==='angle')roles.push(['extend'+i,'支点 '+(i?'D':'A')+' · 固定して延長',Boolean(support.extension)]);
+    });
+    const which=selectField(fields,'つなぐ支点','role',roles);
+    const available=roles.find(role=>!role[2]);
+    if(available) which.value=available[0];
+    else $('place').disabled=true;
+    const holes=Array.from({length:count},(_,i)=>[i+1,(i+1)+'番（端から '+((i+1)*5)+' mm）']);
+    const first=selectField(fields,'始点の穴','pin-start',holes);
+    const second=selectField(fields,'終点の穴','pin-end',holes);
+    const setPinDefaults=()=>{
+      const transmission=which.value==='coupler';
+      first.value=transmission?String(parallelCoupler.start):'1';
+      second.value=transmission?String(parallelCoupler.end):String(count);
+    };
+    setPinDefaults();
+    const distance=document.createElement('div');
+    distance.className='hint';
+    const sync=()=>{distance.textContent='支点間 '+Math.abs(Number(first.value)-Number(second.value))*5+' mm';};
+    which.addEventListener('change',()=>{setPinDefaults();sync();});
+    first.addEventListener('change',sync);second.addEventListener('change',sync);sync();
+    fields.append(distance);
+  }
+
+  const list=$('installed');
+  list.replaceChildren();
+  const add=(name,remove)=>{
+    const row=document.createElement('div'), button=document.createElement('button');
+    row.className='row';
+    button.type='button';button.textContent='外す';
+    button.setAttribute('aria-label',name+'を外す');
+    button.addEventListener('click',()=>{remove();refresh();});
+    row.append(name,button);list.append(row);
+  };
+  supports.forEach((support,i)=>{
+    if(support.part==='gearbox')return;
+    const {hole,height,part,extension}=support;
+    add((part==='angle'?'L字金具 ':'支点 ' )+(i?'D':'A')+' · 穴 '+(hole+1)+' · 高さ '+height+' mm',()=>{
+    supports.splice(i,1);
+    delete links.rocker;delete links.coupler;fork=false;
+    });
+    if(extension)add('支点 '+(i?'D':'A')+'の固定延長 · '+extension.length+' mm（支点高 '+supportPoint(support).y+' mm）',()=>{delete support.extension;});
+  });
+  for (const [role,link] of Object.entries(links)) {
+    add(roleName[role]+' · '+link.length+' mm（'+link.start+'–'+link.end+'番）',()=>{
+      delete links[role];
+      if(role!=='coupler') delete links.coupler;
+      if(role==='rocker') fork=false;
+    });
+  }
+  if(fork) add('フォーク · 75 mm横リンク × 1 · 継手 C',()=>{fork=false;});
+}
+
+function install() {
+  if (mountPart(chosen)) {
+    const hole=Number($('hole').value);
+    const height=chosen==='angle'?Number($('angle-hole').value):$('mount-height').valueAsNumber;
+    if (supports.length>=2) return report('L字金具は2つまでです。','bad');
+    if (!base.holes[hole]||blockedHole(hole)||Math.abs(base.holes[hole].x-gearbox.shaft.z)>.02) return report('空いている取付穴を選んでください。','bad');
+    if (chosen!=='angle'&&(height%5!==0||height<15||height>60)) return report('支点の高さはリンクの穴に合わせて15〜60 mmの範囲で5 mm刻みにしてください。','bad');
+    supports.push({hole,height,part:chosen});
+ } else if (chosen==='fork') {
+    if(!links.rocker) return report('先に支持リンクを取り付けてください。','bad');
+    forkDrop=Number($('fork-drop').value);fork=true;
+  } else if (chosen) {
+    const role=$('role').value,start=Number($('pin-start').value),end=Number($('pin-end').value);
+    if(start===end) return report('リンクの異なる2つの穴を選んでください。','bad');
+    if(role==='extend0'||role==='extend1'){
+      const support=supports[Number(role.at(-1))];
+      if(support?.part!=='angle'||support.extension)return report('延長できるL字金具を選んでください。','bad');
+      const fixed={length:Number(chosen),start,end};
+      if((end>start? start*5 : fixed.length-start*5)>support.height)
+        return report('固定する側のリンク端が土台に当たります。始点の穴を端に近づけてください。','bad');
+      support.extension=fixed;
+      chosen='';refresh('リンクを固定しました。延長した上側の穴が新しい支点です。');return;
+    }
+    if(role==='drive'&&!supports.length) return report('先に支点 A を取り付けてください。','bad');
+    if(role==='rocker'&&supports.length!==2) return report('先に支点 D を取り付けてください。','bad');
+    if(role==='coupler'&&!links.rocker) return report('先に支持リンクを取り付けてください。','bad');
+    if(role==='coupler'&&span({start,end})!==span(parallelCoupler))
+      return report('伝達リンクの支点間は15 mmです。3穴分離して取り付けてください。','bad');
+    links[role]={length:Number(chosen),start,end};
+  } else return;
+  chosen='';
+  refresh();
+}
+
+function setView(next) {
+  view=next;
+  yaw=next==='iso'?-.40:0;
+  tilt=next==='top'?Math.PI/2:next==='side'?.025:.39;
+  for(const id of ['iso','top','side']) $(id).setAttribute('aria-pressed',String(id===next));
+  drawSoon();
+}
+for(const id of ['iso','top','side']) $(id).addEventListener('click',()=>setView(id));
+function choose(id) {
+  if(isFreeDesign()){
+    if(chosen===id)return;
+    freeJoin=null;freeAnglePart=null;freeReattach=null;
+    chosen=id;
+    setView('iso');
+    refreshFreeDesign();
+    report('緑の穴へドラッグしてください。部品を選んでから穴をクリックしても取り付けられます。');
+    return;
+  }
+  if(chosen===id)return;
+  chosen=id;
+  if(mountPart(id))setView('top');else setView('side');
+  updateFields();drawSoon();
+  report('緑色の取付先へドラッグしてください。右側の入力欄からも取り付けられます。');
+}
+const dragPreview=document.createElement('div');
+dragPreview.className='drag-preview';dragPreview.hidden=true;document.body.append(dragPreview);
+function clearDrag(){
+  dragging=false;dropTarget=null;dragPreview.hidden=true;drawSoon();
+}
+for(const button of partButtons){
+  let gesture, suppressClickUntil=0;
+  button.addEventListener('click',()=>{if(Date.now()>=suppressClickUntil)choose(button.dataset.part);});
+  button.addEventListener('pointerdown',event=>{
+    if(event.button!==0)return;
+    gesture={x:event.clientX,y:event.clientY,id:event.pointerId};
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener('pointermove',event=>{
+    if(gesture?.id!==event.pointerId)return;
+    if(!dragging&&Math.hypot(gesture.x-event.clientX,gesture.y-event.clientY)>7){
+      choose(button.dataset.part);dragging=true;
+      dragPreview.textContent=names[chosen]||chosen+' mmリンク';
+      const icon=button.querySelector('canvas');
+      if(icon){
+        const preview=document.createElement('canvas');
+        preview.width=icon.width;preview.height=icon.height;
+        preview.getContext('2d').drawImage(icon,0,0);
+        dragPreview.prepend(preview);
+      }
+      dragPreview.hidden=false;
+    }
+    if(!dragging)return;
+    dragPreview.style.left=event.clientX+'px';dragPreview.style.top=event.clientY+'px';
+    findDrop(event);
+  });
+  button.addEventListener('pointerup',event=>{
+    if(gesture?.id!==event.pointerId)return;
+    if(dragging){
+      findDrop(event);commitDrop();
+      suppressClickUntil=Date.now()+350;
+      event.preventDefault();
+    }
+    gesture=null;clearDrag();
+  });
+  for(const name of ['pointercancel','lostpointercapture'])
+    button.addEventListener(name,()=>{gesture=null;clearDrag();});
+}
+$('place').addEventListener('click',()=>{if(isFreeDesign())report('作業台の緑の穴を選んでください。');else install();});
+$('example').addEventListener('click',()=>{
+  if(armExample!=='links'||$('arm-example').value==='free'){showArmExample(armExample);return;}
+  supports=[gearbox,{hole:holeAt(127.5,67),height:60,part:'bracket'}];
+  links={rocker:{length:100,start:1,end:19},coupler:{...parallelCoupler}};
+  forkDrop=55;fork=true;chosen='';$('crank-radius').value='15';$('start').value=String(parallelStart);$('direction').value='1';
+  setView('iso');
+  refresh('作例を配置しました。土台に固定されたギアボックスの出力軸 A に付いた黄色のクランクが回ります。');
+});
+$('reset').addEventListener('click',()=>{
+  clearFreeDraft();showArmExample('free');});
+$('start').addEventListener('change',()=>refresh());
+$('crank-radius').addEventListener('change',()=>refresh());
+$('direction').addEventListener('change',()=>{running=false;previewTravel();report('回転方向を変更しました。');});
+$('home').addEventListener('click',()=>{if(isFreeDesign()){haltFreeMotion();
+    if(fitFreePins(0)){freeAngle=0;refreshFreeDesign();}else report('開始姿勢に戻せません。ピンの位置を確認してください。','bad');
+    return;}if(armExample==='links')refresh();else moveExample(false,true);});
+$('stop').addEventListener('click',()=>{haltFreeMotion();running=false;exampleFrame++;report('停止しました。');});
+
+function runFrame(now,generation,previous) {
+  if(!running||generation!==power) return;
+  const direction=lowering?Math.sign(startAngle-angle):Number($('direction').value);
+  let delta=Math.min(.04,previous===undefined?0:(now-previous)/1000)*27*direction;
+  if(lowering&&Math.abs(delta)>=Math.abs(startAngle-angle))delta=startAngle-angle;
+  const next=solve(angle+delta);
+  if(!next){
+    running=false;
+    const cause=blockedBy||'リンクが届く範囲の端です。';
+    report(cause+' 停止しました。','bad');
+    return;
+  }
+  angle+=delta;rise=next.C.y-rest.C.y;
+  if(rise<60)reachedDirection=0;
+  updateRise();drawSoon();
+  if(lowering&&Math.abs(angle-startAngle)<1e-7){
+    running=false;lowering=false;report('開始位置まで下降しました。','good');return;
+  }
+  if(!lowering&&delta!==0&&rise>=60&&!reachedDirection){
+    reachedDirection=Math.sign(direction);
+    running=false;report('目標の60 mmに到達しました。','good');return;
+  }
+  if(Math.abs(angle-runStartAngle)>=360){running=false;report('駆動軸が一周しました。60 mmに届かない場合は、開始角かリンクの穴を変えてください。','bad');return;}
+  requestAnimationFrame(time=>runFrame(time,generation,now));
+}
+$('run').addEventListener('click',()=>{
+  if(isFreeDesign()){moveFreeDesign(true);return;}
+  if(armExample!=='links'){moveExample(true);return;}
+  if(running)return;
+  const error=validity();
+  if(error)return report(error,'bad');
+  if(rise>=60 && reachedDirection===Math.sign(Number($('direction').value)))return report('60 mmに到達済みです。開始位置へ戻すか、逆回転させてください。','good');
+  if(!rest)rest=solve(angle);
+  running=true;
+  lowering=false;
+  const generation=++power;
+  runStartAngle=angle;
+  if(view==='top')setView('side');
+  report('クランク A–B を回しています。');
+  requestAnimationFrame(time=>runFrame(time,generation));
+});
+
+$('lower').addEventListener('click',()=>{
+  if(isFreeDesign()){moveFreeDesign(false);return;}
+  if(armExample!=='links'){moveExample(false);return;}
+  const error=validity();
+  if(error)return report(error,'bad');
+  if(Math.abs(angle-startAngle)<1e-7)return report('開始位置にあります。');
+  lowering=true;running=true;runStartAngle=angle;
+  const generation=++power;
+  report('フォークを開始位置まで下ろしています。');
+  requestAnimationFrame(time=>runFrame(time,generation));
+});
+
+// Slice the closed profiles into strips. Odd/even pairing keeps the mounting holes open.
+function perforatedMesh(contours) {
+  const edges=[];
+  for(const polygon of contours)for(let i=0;i<polygon.length;i++){
+    const a=polygon[i],b=polygon[(i+1)%polygon.length];
+    if(Math.abs(a[1]-b[1])>1e-7)edges.push({a,b,low:Math.min(a[1],b[1]),high:Math.max(a[1],b[1])});
+  }
+  const heights=Array.from(new Set(contours.flatMap(p=>p.map(v=>Math.round(v[1]*1e5)/1e5)))).sort((a,b)=>a-b);
+  const strips=[];
+  const at=(e,y)=>e.a[0]+(e.b[0]-e.a[0])*(y-e.a[1])/(e.b[1]-e.a[1]);
+  for(let i=1;i<heights.length;i++){
+    const l=heights[i-1],h=heights[i],m=(l+h)/2;
+    const crossing=edges.filter(e=>e.low<m&&m<e.high).sort((a,b)=>at(a,m)-at(b,m));
+    for(let j=1;j<crossing.length;j+=2){
+      const a=crossing[j-1],b=crossing[j];
+      strips.push([[at(a,l),l],[at(b,l),l],[at(b,h),h],[at(a,h),h]]);
+    }
+  }
+  return {strips,contours};
+}
+function solid(mesh,map,depth,color) {
+  for(const quad of mesh.strips){
+    face(quad.map(p=>map(p,depth)),color,1.08);
+    face(quad.map(p=>map(p,0)),color,.72);
+  }
+  for(const outline of mesh.contours) for(let i=0;i<outline.length;i++){
+    const a=outline[i],b=outline[(i+1)%outline.length];
+    if(Math.hypot(a[0]-b[0],a[1]-b[1])>1e-6)
+      face([map(a,0),map(b,0),map(b,depth),map(a,depth)],color,.82);
+  }
+}
+const rackMountHoles=[82.5,97.5].flatMap(x=>[75,127].map(y=>({x,y})));
+const rackNotch=[[102,130],[102,109],[112,109],[112,130]];
+const rackOutline=base.outline.flatMap((point,index)=>point[0]===137 && point[1]===130
+  && base.outline[index-1]?.[1]===130 ? [...rackNotch,point] : [point]);
+const diskHole=({x,y})=>Array.from({length:16},(_,i)=>[x+1.6*Math.cos(i*Math.PI/8),y+1.6*Math.sin(i*Math.PI/8)]);
+const rackPlateMesh=perforatedMesh([rackOutline,...hardwareMounts.filter(h=>!armMounts.includes(h)).map(h=>h.outline),
+  ...rackMountHoles.map(diskHole),...[60,120].flatMap(x=>[100,110].map(y=>diskHole({x,y})))]);
+const plateMesh=perforatedMesh([base.outline,...base.holes.map(h=>h.outline)]);
+const linkMeshes=Object.fromEntries([50,forkCrossbarLength,100].map(length=>{
+  const contour=[[0,-5],[length,-5],[length,5],[0,5]];
+  const holes=Array.from({length:holeCount(length)},(_,i)=>Array.from({length:12},(_,step)=>{
+    const theta=step*Math.PI/6;
+    return [(i+1)*5+1.6*Math.cos(theta),1.6*Math.sin(theta)];
+  }));
+  return [length,perforatedMesh([contour,...holes])];
+}));
+
+function gearboxHousing(shaftX,footY,centerZ,hand=1,spin=0,vertical=1,longitudinal=1) {
+  box(shaftX-.23*longitudinal,footY+vertical*.012,centerZ,.58,.024,.22,'#4a5964');
+  box(shaftX-.08*longitudinal,footY+vertical*.11,centerZ,.40,.22,.22,'#26343b');
+  box(shaftX-.43*longitudinal,footY+vertical*.11,centerZ-.035*hand,.30,.22,.15,'#46545b');
+  for(const offset of [-.18,-.05])
+    wheel(shaftX+offset*longitudinal,footY+vertical*.205,centerZ,.052,.14,'#79a73b',12,spin);
+  box(shaftX+.17*longitudinal,footY+vertical*.013,centerZ,.10,.026,.20,'#394a51');
+}
+
+const rackDrive = {x:.55, radius:.13, teeth:12, lane:.17};
+
+function vehicle() {
+  solid(armExample==='rack'?rackPlateMesh:plateMesh,([x,y],d)=>{
+    const [a,b]=xz(x,y);
+    return [a,baseTop-.03+d,b];
+  },.03,'#c7a47b');
+  for(const {holes,width,shaftAhead,side} of wheelMounts){
+    const [driveX,caseZ]=xz(width,shaftAhead);
+    const tireZ=side*1.04;
+    gearboxHousing(driveX,baseTop-.03,caseZ,side,0,-1,-1);
+    wheel(driveX,tireRadius,(caseZ+tireZ)/2,.016,Math.abs(tireZ-caseZ)+.08,'#9db4bf');
+    wheel(driveX,tireRadius,tireZ,tireRadius,.139,'#293945');
+    wheel(driveX,tireRadius,tireZ,.162,.148,'#d0a752');
+    const spin=drive.spin[side===-1?0:1];
+    wheel(driveX+.11*Math.cos(spin),tireRadius+.11*Math.sin(spin),tireZ+side*.077,.018,.014,'#e9edf0');
+    wheel(driveX,tireRadius,tireZ,.056,.168,'#8ca4b3');
+    for(const hole of holes){
+      const [x,z]=xz(hole.x,hole.y);
+      box(x,baseTop-.028,z,.05,.070,.05,'#879ca8');
+    }
+  }
+  box(.41,baseTop-.064,0,.30,.07,.25,'#7e929d');
+  box(.44,(baseTop-.06+.081)/2,0,.11,baseTop-.141,.12,'#536f82');
+  wheel(.485,.081,0,.081,.063,'#2c414e');
+  const [originalX]=armXZ(gearbox.shaft.z,gearbox.shaft.x);
+  const rack=armExample==='rack';
+  const ax=rack?rackDrive.x:originalX;
+  const mountY=baseTop;
+  const spin=rack?exampleStroke/rackDrive.radius:angle*angleUnit;
+  gearboxHousing(ax,mountY,0,1,spin);
+  wheel(ax,mountY+gearbox.shaft.y/100,0,.016,armExample==='pulley'?.64:.52,'#9db4bf');
+
+  for(const hole of rack?rackMountHoles:armMounts){
+    const [x,z]=xz(hole.x,hole.y);
+    box(x,baseTop+.052,z,.056,.012,.056,'#b6c9d1');
+  }
+}
+
+function angleLeg(length,positions){
+  const holes=positions.map(offset=>Array.from({length:12},(_,i)=>{
+    const theta=i*Math.PI/6;return [offset+1.5*Math.cos(theta),1.5*Math.sin(theta)];
+  }));
+  return perforatedMesh([[[0,-5],[length,-5],[length,5],[0,5]],...holes]);
+}
+const crankMesh=perforatedMesh([[[-4,-3],[-2,-4],[16,-4],[18,-2],[18,2],[16,4],[-2,4],[-4,3]],...([0,5,10,15].map(u=>Array.from({length:8},(_,i)=>[u+1.5*Math.cos(i*Math.PI/4),1.5*Math.sin(i*Math.PI/4)])))]);
+const forkProngMesh=angleLeg(80,Array.from({length:15},(_,i)=>(i+1)*5));
+const angleFoot=angleLeg(20,[5,10,15]);
+const angleUpright=angleLeg(30,[5,10,15,20,25]);
+
+function renderAnglePlate(x,y,z,alongX,alongZ,up,color,transform=p=>p){
+  const mm=.01, thickness=.035;
+  solid(angleFoot,([u,v],d)=>transform([x+mm*(u*alongX-v*alongZ),y+up*d,z+mm*(u*alongZ+v*alongX)]),thickness,color);
+  solid(angleUpright,([u,v],d)=>transform([x+d*alongX-mm*v*alongZ,y+up*u*mm,z+d*alongZ+mm*v*alongX]),thickness,color);
+}
+
+function linkMesh(link,p,q,role) {
+  const len=span(link),sign=Math.sign(link.end-link.start);
+  const ux=(q.x-p.x)/len*sign,uy=(q.y-p.y)/len*sign;
+  const color={drive:'#187a74',rocker:'#8a6246',upper:'#8a6246',fixed:'#795538',coupler:'#6e4f36',extension:'#526e85'}[role];
+  const zShift=lanes[role]/100;
+  solid(linkMeshes[link.length],([u,v],depth)=>{
+    const d=u-link.start*5;
+    const [x,z]=armXZ(p.z,p.x+ux*d-uy*v);
+    return [x,baseTop+(p.y+uy*d+ux*v)/100,z+zShift+depth];
+  },.03,color);
+}
+function ends() {
+  const full=solve(angle);
+  if(full)return full.endpoints;
+  const out={};
+  if(supports[0]){
+    const A=supportPoint(supports[0]);
+    const K=armFrom(A,crank.radius,angle);out.drive=[A,K];out.fixed=[K,armFrom(A,crank.radius+span(fixedArm),angle)];
+  }
+  if(supports[1]&&links.rocker){
+    const D=supportPoint(supports[1]);
+    out.rocker=[D,armFrom(D,span(links.rocker),-10)];out.upper=out.rocker.map(p=>({...p,y:p.y+verticalGap}));
+  }
+  return out;
+}
+function assembly() {
+  if(buildPart(1)) supports.forEach((support,i)=>{
+    if(support.part==='gearbox')return;
+    {
+      const pivot=supportPoint(support),[x,z]=armXZ(pivot.z,pivot.x);
+      for(const side of [-1,1]){
+        solid(linkMeshes[100],([u,v],d)=>[x+v/100,baseTop+u/100,side*(z+d)],.03,'#795538');
+        solid(angleFoot,([u,v],d)=>[x+v/100,baseTop+d,side*(z+u/100)],.035,'#d78131');
+        solid(angleUpright,([u,v],d)=>[x+v/100,baseTop+u/100,side*(z-d)],.035,'#d78131');
+        box(x,baseTop+.04,side*(z+.10),.045,.025,.045,'#acb9bf');
+        for(const height of [.05,.15])
+          wheel(x,baseTop+height,side*z,.017,.085,'#acb9bf');
+      }
+    }
+    if(!support.extension)return;
+    const from=supportPoint(support,false),to=supportPoint(support);
+    linkMesh(support.extension,from,to,'extension');
+    const [x,z]=armXZ(to.z,to.x);
+    wheel(x,baseTop+to.y/100,z,.026,.075,'#d0a951');
+  });
+  const endpoints=ends();
+  for(const [role,[p,q]] of Object.entries(endpoints)){
+    const stage={drive:2,fixed:3,upper:4,rocker:4,coupler:5}[role];
+    if(!buildPart(stage))continue;
+    if(role==='drive'){
+      const theta=angle*angleUnit;
+      for(const side of [-1,1]){
+        const z=side*((p.z-90+lanes.drive)/100);
+        solid(crankMesh,([u,v],depth)=>{
+          const [x]=armXZ(p.z,p.x+u*Math.cos(theta)-v*Math.sin(theta));
+          return [x,baseTop+(p.y+u*Math.sin(theta)+v*Math.cos(theta))/100,z+side*depth];
+        },.04,'#efc13d');
+      }
+    }else{
+      const link=role==='fixed'?fixedArm:role==='upper'?links.rocker:links[role];
+      for(const side of [1,-1]){armMirror=side;linkMesh(link,p,q,role);}
+      armMirror=1;
+    }
+  }
+  function fasten(joint,inner,outer,color){
+    const [x,z]=armXZ(joint.z,joint.x);
+    const thickness=outer-inner+.025;
+    for(const side of [-1,1]){
+      wheel(x,baseTop+joint.y/100,side*(z+(inner+outer)/2),.016,thickness,color);
+      wheel(x,baseTop+joint.y/100,side*(z+outer+.006),.023,.012,color);
+    }
+  }
+  if(buildPart(3)&&endpoints.fixed)fasten(endpoints.fixed[0],lanes.drive/100,(lanes.fixed+3)/100,'#a6afb3');
+  if(buildPart(5)&&endpoints.coupler){
+    fasten(endpoints.coupler[0],lanes.fixed/100,(lanes.coupler+3)/100,'#e0c535');
+    fasten(endpoints.coupler[1],lanes.coupler/100,(lanes.rocker+3)/100,'#e0c535');
+  }
+  if(buildPart(4)) for(const role of ['rocker','upper'])
+    for(const joint of endpoints[role]||[])
+      fasten(joint,lanes[role]/100,.03,'#e0c535');
+  if(buildPart(6)&&fork&&endpoints.rocker){
+    const tip=endpoints.rocker[1],[x,rawZ]=armXZ(tip.z,tip.x);
+    const z=rawZ,y=baseTop+(tip.y-forkDrop)/100;
+    const bracketZ=z-forkBracketHole/100, prongZ=z-forkProngOffset/100;
+    const upright=linkMeshes[forkUprightLength()];
+    for(const side of [-1,1]){
+      solid(upright,([u,v],depth)=>[x+v/100,y+u/100,side*(z+depth)],.03,'#795538');
+      solid(angleFoot,([u,v],depth)=>[x+v/100,y+depth,side*(z-u/100)],.035,'#3573a4');
+      solid(angleUpright,([u,v],depth)=>[x+v/100,y+u/100,side*(z-depth)],.035,'#3573a4');
+      solid(linkMeshes[100],([u,v],depth)=>[x+(u-5)/100,y-.06+depth,side*prongZ+v/100],.03,'#876145');
+      for(const height of [.05,.15])wheel(x,y+height,side*(z+.012),.017,.085,'#b6c9d1');
+      box(x,y+.041,side*bracketZ,.034,.012,.034,'#b6c9d1');
+      box(x,y+.041,side*prongZ,.034,.012,.034,'#b6c9d1');
+    }
+    // The first and last holes fasten the crossbar to the L brackets.
+    solid(linkMeshes[forkCrossbarLength],([u,v],depth)=>[x+v/100,y-.03+depth,(u-forkCrossbarLength/2)/100],.03,'#795538');
+
+  }
+}
+const exampleDefaults={
+  direct:{arm:100,prong:80,limit:45},
+  pulley:{prong:80,limit:50},
+  rack:{prong:80,limit:44}
+};
+const exampleEdits=structuredClone(exampleDefaults);
+let savedParallel=null;
+const swingLift=angle=>(exampleEdits.direct.arm/100+.08)*Math.sin(angle)+.48*(1-Math.cos(angle));
+const exampleStrokeLimit=()=>armExample==='direct'
+  ? swingLift(exampleEdits.direct.limit*angleUnit):exampleEdits[armExample].limit/100;
+const editableProng=()=>linkMeshes[exampleEdits[armExample].prong]||forkProngMesh;
+
+const armExamples={
+  links:{label:'平行リンク式',description:'平行リンクはプラピンで接続します。75 mm横リンクは左右の縦リンクの内側に合わせ、L字金具と爪を別々の穴で固定します。'},
+  pulley:{label:'プーリー巻き上げ式',description:'糸を両つば付きドラムの穴に固定し、上のプーリーで折り返して台車を引き上げます。',stroke:.50},
+  direct:{label:'直結アーム式',description:'クランクの 5 mm・15 mm 穴にリンクを重ね、2本のボルトで固定します。',stroke:swingLift(exampleDefaults.direct.limit*angleUnit)},
+  rack:{label:'ラック・ピニオン式',description:'ギヤボックスの軸にピニオンを直付けし、土台の縁の外を通るラックでフォークを44 mm上下させます。',stroke:.44}
+};
+
+function showArmExample(id){
+  haltFreeMotion();
+  freeTipDrag=null;
+  $('replace-draft').hidden=true;
+  const prior=$('arm-example').value;
+  if(prior==='links'&&id!=='links'){
+    savedParallel={supports,links,fork,forkDrop,start:$('start').value,radius:$('crank-radius').value,
+      direction:$('direction').value};
+  }
+  buildStages=null;
+  $('build-controls').hidden=true;
+  const free=id==='free';
+  armExample=free?'links':id;
+  $('arm-example').value=id;
+  running=false;exampleFrame++;exampleStroke=0;chosen='';
+  const combined=armExample==='links';
+  $('workbench').classList.toggle('examples-only',!combined);
+  for(const button of partButtons)button.disabled=!combined;
+  $('link-motion-controls').hidden=free||!combined;
+  $('rack-fabrication').hidden=id!=='rack'||exampleEdits.rack.prong!==exampleDefaults.rack.prong||exampleEdits.rack.limit!==exampleDefaults.rack.limit;
+  $('show-build').hidden=free;
+  $('edit-in-free').hidden=free;
+  if(free){
+    supports=[gearbox];links={};fork=false;
+    setView('iso');refreshFreeDesign();report('');return;
+  }
+  if(combined){
+    if(savedParallel&&prior!=='links'){
+      ({supports,links,fork,forkDrop}=savedParallel);
+      $('start').value=savedParallel.start;
+      $('crank-radius').value=savedParallel.radius;
+      $('direction').value=savedParallel.direction;
+      refresh();
+    }else if(supports.length<2)$('example').click();
+    else refresh();
+    return;
+  }
+  $('installed').replaceChildren();$('fields').replaceChildren();
+  $('place').disabled=true;
+  $('selected').textContent='';
+  $('travel').textContent='上下のストローク '+Math.round(exampleStrokeLimit()*100)+' mm';
+  rise=0;updateRise();setView('iso');
+  report(armExamples[id].label+'を表示しました。');
+}
+
+function moveExample(up,instant=false){
+  const generation=++exampleFrame;
+  const destination=up?exampleStrokeLimit():0;
+  if(instant){exampleStroke=0;rise=0;updateRise();drawSoon();report('開始位置に戻しました。');return;}
+  let last;
+  function frame(time){
+    if(generation!==exampleFrame)return;
+    const dt=last===undefined?0:Math.min(.05,(time-last)/1000);
+    last=time;
+    const amount=dt*.24;
+    const remaining=destination-exampleStroke;
+    exampleStroke=Math.abs(remaining)<=amount?destination:exampleStroke+Math.sign(remaining)*amount;
+    rise=exampleStroke*100;
+    updateRise();drawSoon();
+    if(exampleStroke===destination)report(up?'上端に到達しました。':'下端に戻りました。','good');
+    else requestAnimationFrame(frame);
+  }
+  report(up?'フォークを上げています。':'フォークを下ろしています。');
+  requestAnimationFrame(frame);
+}
+
+function exampleBeam(a,b,thickness,color){
+  const [x,y,z]=a,[u,v]=b;
+  const length=Math.hypot(u-x,v-y);
+  const nx=-(v-y)/length*thickness/2,ny=(u-x)/length*thickness/2;
+  prism([[x+nx,y+ny],[u+nx,v+ny],[u-nx,v-ny],[x-nx,y-ny]],z-thickness/2,z+thickness/2,color);
+}
+
+let rackInsertStart=-Infinity;
+const rackCircle=(radius,count)=>Array.from({length:count},(_,i)=>{
+  const angle=i*2*Math.PI/count;
+  return [radius*Math.cos(angle),radius*Math.sin(angle)];
+});
+const rackBoltShaft=perforatedMesh([rackCircle(.015,12)]);
+const rackBoltHead=perforatedMesh([rackCircle(.0275,6)]);
+const rackNut=perforatedMesh([rackCircle(.0318,6),rackCircle(.015,12)]);
+
+function rackHardware(x,y,z,length,axis,direction,step){
+  const elapsed=buildStages&&buildStep===step?performance.now()-rackInsertStart:Infinity;
+  if(elapsed<1400)drawSoon();
+  const draw=(mesh,depth,color,axial,delay)=>{
+    const amount=.23*(1-Math.max(0,Math.min(1,(elapsed-delay)/750)));
+    solid(mesh,([a,b],d)=>{
+      const along=axial+d-amount;
+      return axis==='x'?[x+direction*along,y+a,z+b]:[x+a,y+direction*along,z+b];
+    },depth,color);
+  };
+  draw(rackBoltShaft,length,'#3976a4',0,420);
+  draw(rackBoltHead,.02,'#3976a4',-.02,420);
+}
+function rackInsertNut(x,y,z,axis,direction,step){
+  const elapsed=buildStages&&buildStep===step?performance.now()-rackInsertStart:Infinity;
+  if(elapsed<1400)drawSoon();
+  const lift=.23*(1-Math.max(0,Math.min(1,elapsed/750)));
+  solid(rackNut,([a,b],d)=>axis==='x'?[x+direction*(d-lift),y+a,z+b]:
+    [x+a,y+direction*(d-lift),z+b],.024,'#b8732c');
+}
+function renderRackPart(name,transform,color){
+  for(const triangle of assemblyMeshes[name])face(triangle.map(transform),color);
+}
+function rackCarriageAssembly(low,mastX,wood,metal){
+  const movingBase=low-.03;
+  if(!buildPart(1))return;
+  for(const z of [-.30,.30]){
+    renderRackPart('guide_foot',([x,y,h])=>[(x+31)/100,baseTop+h/100,z+(y-8)/100],metal);
+    solid(linkMeshes[100],([u,v],d)=>[mastX+d,baseTop+.04+u/100,z+v/100],.03,wood);
+    for(const x of [.35,.45])box(x,baseTop+.047,z,.042,.014,.042,'#9db4bf');
+    rackHardware(.65,baseTop+.09,z,.20,'x',-1,1);
+    rackInsertNut(.476,baseTop+.09,z,'x',1,1);
+  }
+  if(!buildPart(2))return;
+  renderRackPart('carriage',([x,y,h])=>[(x+49)/100,movingBase+(h+72.5)/100,(y-38)/100],metal);
+  if(!buildPart(3))return;
+  for(const z of [-.30,.30]){
+    renderRackPart('drop',([x,y,h])=>[(x+77)/100,low+.03-y/100,z+(h-6)/100],metal);
+    if(!importBasePass)solid(editableProng(),([u,v],d)=>[.80+u/100,low+d,z+v/100],.03,wood);
+    for(const x of [.86,.96]){
+      rackHardware(x,low+.815,z,.25,'y',-1,3);
+      rackInsertNut(x,low+.64,z,'y',-1,3);
+    }
+    for(const x of [.85,.95]){
+      rackHardware(x,low,z,.12,'y',1,3);
+      rackInsertNut(x,low+.08,z,'y',1,3);
+    }
+  }
+  if(!buildPart(4))return;
+  renderRackPart('rack',([x,y,h])=>[.6825+x/100,low+.02+y/100,(21-h)/100],metal);
+  for(const x of [.7825,.8425]){
+    rackHardware(x,low+.655,.17,.20,'y',1,4);
+    rackInsertNut(x,low+.811,.17,'y',-1,4);
+  }
+}
+
+function exampleAssembly(){
+  const rack=armExample==='rack';
+  const [originalX]=armXZ(gearbox.shaft.z,gearbox.shaft.x);
+  const ax=rack?rackDrive.x:originalX;
+  const ay=baseTop+gearbox.shaft.y/100;
+  if(armExample==='direct'){
+    const arm=exampleEdits.direct.arm;
+    let lo=0,hi=exampleEdits.direct.limit*angleUnit;
+    for(let i=0;i<24;i++){
+      const mid=(lo+hi)/2;
+      if(swingLift(mid)<exampleStroke)lo=mid;else hi=mid;
+    }
+    const theta=(lo+hi)/2,c=Math.cos(theta),s=Math.sin(theta);
+    const turn=([x,y,z])=>[ax+x*c-y*s,ay+x*s+y*c,z];
+    const wood='#876145';
+    for(const side of [-1,1]){
+      const z=side*.285;
+      if(buildPart(1)) solid(crankMesh,([u,v],d)=>turn([u/100,v/100,side*(.245+d)]),.04,'#efc13d');
+      if(!buildPart(2))continue;
+      solid(linkMeshes[arm],([u,v],d)=>turn([u/100,v/100,z+side*d]),.03,wood);
+      for(const hole of [.05,.15]){
+        const [x,y]=turn([hole,0,z]);
+        wheel(x,y,side*.28,.014,.095,'#9db4bf',6);
+        wheel(x,y,side*.322,.023,.012,'#c8d3d8',6);
+      }
+
+      // The first angle has its fold along Y. Its flanges overlap the
+      // last two holes of the swing link and the two top holes of the drop link.
+      if(!buildPart(3))continue;
+      const corner=arm/100+.05;
+      solid(angleFoot,([u,v],d)=>turn([corner-u/100,v/100,z+side*(.03+d)]),.035,'#c38433');
+      solid(angleFoot,([u,v],d)=>turn([corner-d,v/100,z+side*(.03+u/100)]),.035,'#c38433');
+      const prongZ=z+side*.13;
+      solid(linkMeshes[50],([u,v],d)=>turn([corner+d,.05-u/100,prongZ+v/100]),.03,wood);
+      for(const hole of [corner-.15,corner-.10]){
+        const [x,y]=turn([hole,0,z]);
+        wheel(x,y,z+side*.05,.021,.066,'#bac8cf',6);
+      }
+      box(...turn([corner+.018,0,prongZ]),.045,.035,.035,'#bac8cf');
+      if(!buildPart(4))continue;
+      renderAnglePlate(corner+.03,-.45,prongZ,1,0,1,'#c38433',turn);
+      solid(editableProng(),([u,v],d)=>turn([corner+.03+u/100,-.48+d,prongZ+v/100]),.03,wood);
+    }
+    return;
+  }
+
+  const mastX=.55, top=baseTop+.95;
+  const offset=rack?.015:0;
+  const low=.03+offset+exampleStroke, sleeveY=baseTop+.375+offset+exampleStroke;
+  const forkX=rack?.80:.74, wood='#876145', metal='#347490';
+  if(rack)rackCarriageAssembly(low,mastX,wood,metal);
+  if(!buildPart(1))return;
+  if(!rack) for(const side of [-1,1]){
+    const z=side*.30;
+    solid(linkMeshes[100],([u,v],d)=>[mastX+d,baseTop+u/100,z+v/100],.03,wood);
+    renderAnglePlate(mastX,baseTop,z,-1,0,1,'#c38433');
+    // Fasteners go through the deck grid, and the bracket backs the wooden rail.
+    if(holeAt(90+z*100,110)>=0)box(.45,baseTop+.044,z,.045,.022,.045,'#bac8cf');
+    for(const y of [.05,.15,.25])box(mastX+.016,baseTop+y,z,.075,.033,.033,'#bac8cf');
+
+    if(!buildPart(2))continue;
+    // Four faces enclose the rail with running clearance.
+    for(const edge of [-1,1])box(mastX+.015,sleeveY,z+edge*.064,.106,.13,.022,metal);
+    for(const edge of [-1,1])box(mastX+.015+edge*.042,sleeveY,z,.022,.13,.106,metal);
+    box((mastX+.068+forkX)/2,sleeveY,z,forkX-mastX-.068,.065,.095,metal);
+    box(forkX,(low+sleeveY)/2,z,.065,sleeveY-low,.095,metal);
+    if(!buildPart(3))continue;
+    renderAnglePlate(forkX+.032,low+.03,z,1,0,1,'#c38433');
+    if(!importBasePass)solid(editableProng(),([u,v],d)=>[forkX+.032+u/100,low+d,z+v/100],.03,wood);
+  }
+  if(!buildPart(2))return;
+  if(!rack){
+    box(forkX,sleeveY,0,.065,.065,.70,metal);
+    box(forkX,low+.025,0,.065,.05,.70,metal);
+  }
+
+  if(!buildPart(4))return;
+  if(rack){
+    const {radius,teeth,lane:z}=rackDrive;
+    const module=2*radius/teeth;
+    const firstTooth=low+.044;
+    if(!buildPart(5))return;
+    const phase=(firstTooth-ay)/radius-1.75*Math.PI/teeth;
+    const pressure=Math.PI/9, root=radius-1.25*module, base=radius*Math.cos(pressure), tip=radius+module;
+    const involute=t=>t-Math.atan(t);
+    const toothHalf=Math.PI/(2*teeth)-Math.PI/400;
+    const flank=r=>toothHalf+involute(Math.tan(pressure))-involute(Math.sqrt(Math.max(0,(r/base)**2-1)));
+    const polar=(r,a)=>[ax+r*Math.cos(a),ay+r*Math.sin(a)];
+    const outline=[];
+    for(let i=0;i<teeth;i++){
+      const center=phase+(i+.375)*2*Math.PI/teeth;
+      outline.push(polar(root,center-13*angleUnit));
+      for(let j=0;j<=8;j++){const r=base+(tip-base)*j/8;outline.push(polar(r,center-flank(r)));}
+      for(let j=8;j>=0;j--){const r=base+(tip-base)*j/8;outline.push(polar(r,center+flank(r)));}
+      outline.push(polar(root,center+13*angleUnit));
+    }
+    prism(outline,z-.04,z+.04,'#ce943e');
+    wheel(ax,ay,z+.034,.024,.012,'#9db4bf',6);
+    return;
+  }
+
+  // Mount the pulley to both guide rails and tie the line to the carriage.
+  box(mastX+.015,top,0,.08,.08,.70,metal);
+  const radius=.15, pulleyX=forkX-radius, drum=.07;
+
+  wheel(pulleyX,top,.15,.023,.31,'#698494');
+
+  const reelZ=.28, lineZ=reelZ-.014, flange=.11;
+  const spin=exampleStroke/drum;
+  const rope='#80603e', angleToDrum=Math.atan2(ay-top,ax-pulleyX);
+  const wrapStart=2*Math.PI+angleToDrum-Math.acos((radius-drum)/Math.hypot(ax-pulleyX,ay-top));
+  const wraps=2*Math.PI+spin, anchorAngle=wrapStart-wraps;
+  wheel(ax,ay,reelZ,drum,.056,'#307b7a');
+  wheel(ax,ay,reelZ-.034,flange,.012,'#307b7a');
+  const circle=(x,y,r)=>Array.from({length:24},(_,i)=>{
+    const a=i*2*Math.PI/24;return [x+r*Math.cos(a),y+r*Math.sin(a)];
+  });
+  const anchorX=ax+.08*Math.cos(anchorAngle), anchorY=ay+.08*Math.sin(anchorAngle);
+  const frontFlange=perforatedMesh([circle(ax,ay,flange),circle(anchorX,anchorY,.01)]);
+  solid(frontFlange,([x,y],d)=>[x,y,reelZ+.028+d],.012,'#307b7a');
+  wheel(ax,ay,reelZ+.04,.023,.018,'#698494',6);
+  wheel(pulleyX,top,lineZ,radius-.005,.045,'#ce943e');
+  for(const side of [-1,1])wheel(pulleyX,top,lineZ+side*.025,radius+.014,.012,'#ce943e');
+  if(!buildPart(5))return;
+  box(forkX,sleeveY+.045,lineZ,.045,.04,.045,'#bac8cf');
+  wheel(anchorX,anchorY,reelZ+.043,.011,.01,rope);
+  const coilPoint=t=>[ax+drum*Math.cos(anchorAngle+wraps*t),ay+drum*Math.sin(anchorAngle+wraps*t),
+    reelZ+.020+(lineZ-reelZ-.020)*t];
+  const segments=Math.ceil(wraps*10);
+  for(let i=0;i<segments;i++)exampleBeam(coilPoint(i/segments),coilPoint((i+1)/segments),.01,rope);
+  exampleBeam([anchorX,anchorY,reelZ+.020],coilPoint(0),.01,rope);
+  let last=[pulleyX+radius*Math.cos(wrapStart),top+radius*Math.sin(wrapStart),lineZ];
+  exampleBeam(coilPoint(1),last,.01,rope);
+  for(let i=1;i<=24;i++){
+    const theta=wrapStart*(1-i/24);
+    const point=[pulleyX+radius*Math.cos(theta),top+radius*Math.sin(theta),lineZ];
+    exampleBeam(last,point,.012,rope);
+    last=point;
+  }
+  exampleBeam(last,[forkX,sleeveY+.052,lineZ],.012,rope);
+}
+
+const buildInstructions={
+  links:['車体と昇降用ギヤボックスを確認','左右のL字金具に縦の100 mmリンクを固定','ギヤボックスの左右の軸にクランクを装着','50 mmリンクをクランクに固定','上下の100 mmリンクを縦材にプラピンで装着','50 mm伝達リンクの3番・6番穴（支点間15 mm）をプラピンで接続','先端の縦リンクにL字金具、75 mm横リンク、左右の爪を固定'],
+  direct:['車体と昇降用ギヤボックスを確認','左右のクランクを軸に装着','100 mmアームをクランクの2穴にボルトで固定','先端にL字金具と縦リンクを装着','下のL字金具にフォークの爪を固定'],
+  pulley:['車体と昇降用ギヤボックスを確認','土台に左右のガイドを固定','ガイドに台車を通す','L字金具でフォークの爪を固定','上部のプーリーと軸の巻き取りドラムを装着','糸をプーリーに掛け、台車に結ぶ'],
+  rack:['ギヤボックスを土台に直接固定','土台に左右のガイドを固定','ガイドに台車を通す','L字取付脚に上からM3×25、爪に下からM3×12。茶色のナットは反対側から入れる','ラックはナットを台車の上からはめ、青いM3×20を下から通す','軸にピニオンを付けて歯幅を合わせる']
+};
+function buildPart(stage){return !buildStages||buildStep>=stage;}
+function selectBuildStep(step){
+  buildStep=Math.max(0,Math.min(buildStages.length-1,step));
+  const rackFasteners=armExample==='rack'&&[1,3,4].includes(buildStep);
+  $('build-replay').hidden=!rackFasteners;
+  rackInsertStart=rackFasteners?performance.now():-Infinity;
+  $('build-label').textContent=(buildStep+1)+' / '+buildStages.length+'　'+buildStages[buildStep];
+  $('build-prev').disabled=buildStep===0;
+  $('build-next').disabled=buildStep===buildStages.length-1;
+  drawSoon();
+}
+$('show-build').addEventListener('click',()=>{
+  const id=$('arm-example').value;
+  if(!buildInstructions[id])return;
+  showArmExample(id);
+  buildStages=buildInstructions[id];
+  $('build-controls').hidden=false;
+  selectBuildStep(0);
+});
+$('build-replay').addEventListener('click',()=>selectBuildStep(buildStep));
+$('build-prev').addEventListener('click',()=>selectBuildStep(buildStep-1));
+$('build-next').addEventListener('click',()=>selectBuildStep(buildStep+1));
+$('build-end').addEventListener('click',()=>{
+  buildStages=null;$('build-controls').hidden=true;drawSoon();
+});
+$('arm-example').addEventListener('change',event=>showArmExample(event.currentTarget.value));
+
+function targets() {
+  if(isFreeDesign())return freeTargets();
+  if(armExample!=='links')return [];
+  if(mountPart(chosen)){
+    if(supports.length>=2)return [];
+    return base.holes.flatMap(({x,y},i)=>{
+      if(blockedHole(i)||Math.abs(x-gearbox.shaft.z)>.02)return [];
+      const [wx,z]=xz(x,y);
+      return [{key:String(i),point:[wx,baseTop,z],label:'穴 '+(i+1)+'（幅 '+x+' mm・前後 '+y+' mm）',hole:true}];
+    });
+  }
+  const joints=ends();
+  const mountPoint=(p,shift=.04)=>{
+    const [x,z]=armXZ(p.z,p.x);return [x,baseTop+p.y/100,z+shift];
+  };
+  if(chosen==='fork'){
+    return !fork&&joints.rocker?[{key:'fork',label:'継手 C · フォーク',point:mountPoint(joints.rocker[1])}]:[];
+  }
+  if(!chosen)return [];
+  const extensions=supports.flatMap((support,i)=>support.part==='angle'&&!support.extension?[{key:'extend'+i,label:(i?'D':'A')+' · 固定延長',point:mountPoint(supportPoint(support,false)),offset:30}]:[]);
+  return [
+    ...extensions,
+    supports[1]&&!links.rocker?{key:'rocker',label:'支点 D · 支持',point:mountPoint(supportPoint(supports[1]))}:null,
+    joints.fixed&&joints.rocker&&!links.coupler?
+      {key:'coupler',label:'固定アーム先端 · 連結',point:mountPoint(joints.fixed[1])}:null,
+  ].filter(Boolean);
+}
+function applyTarget(target) {
+  if(isFreeDesign()){attachFreePart(target);return;}
+  if(target.hole)$('hole').value=target.key;
+  else if(chosen!=='fork')$('role').value=target.key;
+  install();
+}
+function findDrop(event) {
+  const marker=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-drop-key]');
+  if(marker&&markerNodes.get(marker.dataset.dropKey)===marker){
+    dropTarget=targets().find(target=>target.key===marker.dataset.dropKey)||null;
+    drawSoon();return;
+  }
+  const bounds=canvas.getBoundingClientRect();
+  const x=event.clientX-bounds.left,y=event.clientY-bounds.top;
+  dropTarget=null;
+  if(x>=0&&y>=0&&x<=bounds.width&&y<=bounds.height){
+    let best=Infinity;
+    for(const target of targets()){
+      const [sx,originY]=project(target.point,true);
+    const sy=originY+(target.offset||0);
+      const distance=Math.hypot(sx-x,sy-y);
+      if(distance<best&&Math.abs(sy-y)<(target.hole?Math.max(10,zoom*.070):25)&&
+        Math.abs(sx-x)<(target.hole?Math.max(10,zoom*.070):62)){
+        best=distance;dropTarget=target;
+      }
+    }
+  }
+  drawSoon();
+}
+function commitDrop() {
+  if(dropTarget)applyTarget(dropTarget);
+  else report('緑色の取付先の上で部品を離してください。取付先がないときは、先に支点やモーターを取り付けます。','bad');
+  dropTarget=null;drawSoon();
+}
+const markerNodes=new Map();
+function updateMarkers() {
+  const current=[...targets(),...freeTipHandles(),...(freeTipDrag?.snap?[freeTipDrag.snap]:[])];
+  const keys=new Set(current.map(target=>target.key));
+  for(const [key,node] of markerNodes)if(!keys.has(key)){node.remove();markerNodes.delete(key);}
+  for(const target of current){
+    let button=markerNodes.get(target.key);
+    if(!button){
+      button=document.createElement('button');
+      button.type='button';
+      if(target.handle){
+        button.addEventListener('pointerdown',event=>startTipDrag(event,target.handle));
+        button.addEventListener('pointermove',moveTipDrag);
+        button.addEventListener('pointerup',endTipDrag);
+        button.addEventListener('pointercancel',cancelTipDrag);
+        button.addEventListener('lostpointercapture',cancelTipDrag);
+      }else button.addEventListener('click',()=>{const next=targets().find(value=>value.key===target.key);if(next)applyTarget(next);});
+      $('markers').append(button);markerNodes.set(target.key,button);
+    }
+    button.title=target.label;button.dataset.dropKey=target.key;
+    button.setAttribute('aria-label',target.label);
+    button.className='hole'+(target.handle?' link-handle':'')+(target.hole?'':' target')+(dropTarget?.key===target.key||freeTipDrag?.snap?.key===target.key?' drop-hot':'');
+    button.textContent=target.hole?'':target.label;
+    const [sx,originY]=project(target.point,true);
+    const sy=originY+(target.offset||0);
+    button.style.left=sx+'px';button.style.top=sy+'px';
+    const size=Math.max(9,Math.min(19,zoom*.070));
+    button.style.width=target.hole?size+'px':'';
+    button.style.minHeight=target.hole?size+'px':'';
+  }
+}
+function draw() {
+  width=canvas.clientWidth;height=canvas.clientHeight;
+  if(!width||!height)return;
+  zoom=Math.min(width/3.70,height/2.78);
+  const d=Math.min(devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(width*d)||canvas.height!==Math.round(height*d)){
+    canvas.width=Math.round(width*d);canvas.height=Math.round(height*d);
+  }
+  ctx.setTransform(d,0,0,d,0,0);
+  const bg=ctx.createLinearGradient(0,0,0,height);
+  bg.addColorStop(0,'#f4fbfb');bg.addColorStop(1,'#bdd8de');ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
+  ctx.lineWidth=1;
+  const col=Math.floor(drive.x/.25), row=Math.floor(drive.z/.25);
+  for(let i=-15;i<=15;i++){
+    const x=(col+i)*.25,z=(row+i)*.25;
+    gridLine([drive.x-6,0,z],[drive.x+6,0,z],(row+i)%5===0?'#a9bdcb':'#c2d3df');
+    gridLine([x,0,drive.z-6],[x,0,drive.z+6],(col+i)%5===0?'#a9bdcb':'#c2d3df');
+  }
+  faces=[];
+  if(isFreeDesign()&&freeDrive)renderFreeLinear();else vehicle();
+  if(isFreeDesign())renderFreeDesign();else if(armExample==='links')assembly();else exampleAssembly();
+  faces.sort((a,b)=>a.depth-b.depth);
+  for(const {points,color} of faces){
+    ctx.fillStyle=color;ctx.beginPath();
+    ctx.moveTo(points[0][0],points[0][1]);
+    for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+    ctx.closePath();ctx.fill();
+  }
+  updateMarkers();
+}
+function drawSoon(){
+  if(pendingDraw)return;
+  pendingDraw=true;
+  requestAnimationFrame(()=>{pendingDraw=false;draw();});
+}
+$('fields').addEventListener('change',drawSoon);
+canvas.addEventListener('pointerdown',event=>{
+  if(event.button!==0)return;
+  pointer={id:event.pointerId,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,moved:false};
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove',event=>{
+  if(pointer?.id!==event.pointerId)return;
+  if(!pointer.moved&&Math.hypot(event.clientX-pointer.startX,event.clientY-pointer.startY)<5)return;
+  pointer.moved=true;
+  yaw+=(event.clientX-pointer.x)*.009;
+  tilt=Math.max(.02,Math.min(Math.PI/2,tilt+(event.clientY-pointer.y)*.009));
+  pointer.x=event.clientX;pointer.y=event.clientY;view='';
+  for(const id of ['iso','top','side']) $(id).setAttribute('aria-pressed','false');
+  drawSoon();
+});
+canvas.addEventListener('pointerup',event=>{
+  if(pointer?.id!==event.pointerId)return;
+  const clicked=!pointer.moved;
+  pointer=undefined;
+  if(!clicked||!isFreeDesign()||chosen||freeJoin)return;
+  const bounds=canvas.getBoundingClientRect();
+  const part=pickFreePart(event.clientX-bounds.left,event.clientY-bounds.top);
+  freeAnglePart=part?.id??null;
+  refreshFreeDesign();
+  canvas.focus();
+});
+canvas.addEventListener('keydown',event=>{
+  if(event.key!=='Delete'||!isFreeDesign()||freeTipDrag)return;
+  const part=freeParts.find(p=>p.id===freeAnglePart);
+  if(part){event.preventDefault();removeFreePart(part);}
+});
+canvas.addEventListener('lostpointercapture',()=>{pointer=undefined;});
+function updateDriveReadout() {
+  $('drive-status').textContent='走行距離 '+Math.round(drive.distance*100)+' mm';
+}
+
+function moveWheels(left,right,duration) {
+  const generation=++driveGeneration;
+  let previous,elapsed=0;
+  function frame(time){
+    if(generation!==driveGeneration)return;
+    const dt=Math.min(duration-elapsed,.05,previous===undefined?0:(time-previous)/1000);
+    previous=time;elapsed+=dt;
+    const travel=(left+right)*dt/2;
+    const turn=(left-right)*dt/wheelTrack;
+    const mid=drive.heading+turn/2;
+    drive.x+=travel*Math.cos(mid);drive.z+=travel*Math.sin(mid);
+    drive.heading+=turn;drive.distance+=Math.abs(travel);
+    drive.spin[0]-=left*dt/tireRadius;drive.spin[1]-=right*dt/tireRadius;
+    updateDriveReadout();drawSoon();
+    if(elapsed<duration)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+for(const [id,left,right] of [['forward',.8,.8],['reverse',-.8,-.8],['left',-.8,.8],['right',.8,-.8]]){
+  $(id).addEventListener('click',()=>moveWheels(left,right,.75));
+}
+$('drive-home').addEventListener('click',()=>{
+  driveGeneration++;
+  Object.assign(drive,{x:0,z:0,heading:0,distance:0,spin:[0,0]});
+  updateDriveReadout();drawSoon();
+});
+$('stop').addEventListener('click',()=>{driveGeneration++;});
+
+const freeParts=[],freeClosures=[];
+let freeDrive=null, freeOriginAngle=0, freeLimitAngle=90, importBasePass=false;
+function clearFreeDraft(){
+  freeParts.length=0;freeClosures.length=0;freeJoin=null;freeAnglePart=null;freeReattach=null;freeAngle=0;
+  freeDrive=null;freeOriginAngle=0;freeLimitAngle=90;
+}
+const freeLinearStroke=degrees=>freeDrive.limit*degrees/90;
+function freeLinearPose(side,degrees){
+  const lift=freeLinearStroke(degrees);
+  return {x:freeDrive.kind==='rack'?80:77.2,y:(.03+(freeDrive.kind==='rack'?.015:0)-baseTop)*100+lift,
+    z:side*30,angle:0,side,moving:true};
+}
+function renderFreeLinear(){
+  const saved={armExample,exampleStroke};
+  const savedDesign=exampleEdits[freeDrive.kind];
+  exampleEdits[freeDrive.kind]=freeDrive.design;
+  importBasePass=true;
+  armExample=freeDrive.kind;
+  exampleStroke=freeLinearStroke(freeAngle)/100;
+  try{vehicle();exampleAssembly();}
+  finally{exampleEdits[freeDrive.kind]=savedDesign;({armExample,exampleStroke}=saved);importBasePass=false;}
+}
+
+let freeJoin=null, freeAnglePart=null, freeReattach=null;
+let freeAngle=0, freeGeneration=0, freeId=0;
+const isFreeDesign=()=>$('arm-example').value==='free';
+const freeLabel=kind=>names[kind]||kind+' mmリンク';
+const haltFreeMotion=()=>{freeGeneration++;};
+function freeShape(kind){
+  if(Number(kind))return {rects:[[0,-5,Number(kind),5]],holes:Array.from({length:holeCount(Number(kind))},(_,i)=>[(i+1)*5,0])};
+  if(kind==='fork')return {rects:[[0,-5,50,5]],holes:[[5,0],[15,0],[25,0],[35,0],[45,0]]};
+  return {rects:[[0,0,10,30]],holes:[[5,5],[5,10],[5,15],[5,20],[5,25]]};
+}
+function freeTransform(pose,[x,y]){
+  const c=Math.cos(pose.angle),s=Math.sin(pose.angle);
+  return [pose.x+x*c-y*s,pose.y+x*s+y*c];
+}
+function freeCrankPose(side,degrees){
+  const [x]=armXZ(gearbox.shaft.z,gearbox.shaft.x);
+  return {x:x*100,y:gearbox.shaft.y,z:side*24.5,angle:(degrees+freeOriginAngle)*angleUnit,side,moving:true};
+}
+function freeMountPoint(pose,target){
+  const [u,v]=target.hole;
+  const yaw=target.followsFlat?(pose.yaw||0):0;
+  const [x,y]=freeTransform(pose,[u*Math.cos(yaw),v]);
+  return [x,y,pose.z+(target.lateral||0)+u*Math.sin(yaw)];
+}
+function freeFlatPoint(pose,u,v,depth){
+  const yaw=pose.yaw||0,c=Math.cos(yaw),s=Math.sin(yaw);
+  const [x,y]=freeTransform(pose,[u*c-v*s,depth]);
+  return [x,y,pose.z+u*s+v*c];
+}
+function freePoses(degrees){
+  const poses=new Map();
+  for(const part of freeParts){
+    const target=part.target;
+    if(target.type==='beam-base'||target.type==='detached'){poses.set(part.id,part.initial);continue;}
+    if(target.type==='deck'){
+      const h=base.holes[target.index],[x,z]=xz(h.x,h.y);
+      poses.set(part.id,{x:x*100-5,y:0,z:z*100-5,angle:0,side:1,moving:false});
+      continue;
+    }
+    const parent=target.type==='crank'?freeCrankPose(target.side,degrees):target.type==='carriage'?freeLinearPose(target.side,degrees):poses.get(target.id);
+    const [x,y,z]=freeMountPoint(parent,target);
+    const pose={x,y,z:part.fixedZ??(target.normal==='up'?z:parent.z+parent.side*(part.layer||1)*(target.type==='crank'?5.5:3.6)),
+      angle:parent.angle+(part.flat?0:part.rotation),yaw:part.flat?(target.followsFlat?(parent.yaw||0):0)+part.rotation:0,side:parent.side,moving:parent.moving,detached:parent.detached};
+    const anchor=part.cross?[0,0]:freeShape(part.kind).holes[part.anchor];
+    if(part.flat){
+      const [ox,oy,oz]=freeFlatPoint({...pose,x:0,y:0,z:0},anchor[0],anchor[1],0);
+      pose.x-=ox;pose.y-=oy;pose.z-=oz;
+    }else{
+      const [ox,oy]=freeTransform({...pose,x:0,y:0},anchor);
+      pose.x-=ox;pose.y-=oy;
+    }
+    const normalOffset=part.yOffset??(target.normal==='up'?(part.layer<0?-(target.thickness||0)-3.03:.03):0);
+    if(normalOffset){
+      pose.x-=normalOffset*Math.sin(parent.angle);
+      pose.y+=normalOffset*Math.cos(parent.angle);
+    }
+    poses.set(part.id,pose);
+  }
+  return poses;
+}
+function freeTargets(){
+  if(!chosen&&!freeJoin)return [];
+  const results=[];
+  const width=.01;
+  const add=(key,target,pose,hole,label)=>{
+    const [x,y,z]=freeMountPoint(pose,target);
+    results.push({key,freeTarget:target,point:[x*width,baseTop+y*width,z*width],
+      label,hole:true});
+  };
+  if(mountPart(chosen))base.holes.forEach((h,index)=>{
+    if(occupied.has(index)||freeParts.some(p=>p.target.type==='deck'&&p.target.index===index))return;
+    const [x,z]=xz(h.x,h.y);
+    results.push({key:'deck-'+index,freeTarget:{type:'deck',index},point:[x,baseTop,z],label:'土台の穴 '+(index+1),hole:true});
+  });
+  if(freeDrive&&!freeJoin)for(const side of [-1,1]){
+    const pose=freeLinearPose(side,freeAngle);
+    if(Number(chosen))for(const offset of [5,15]){
+      add('carriage-'+side+'-'+offset,{type:'carriage',side,hole:[offset,0],normal:'up'},pose,[offset,0],'台車のフォーク取付穴 '+offset+' mm');
+    }
+  }
+  if(!freeDrive&&!freeJoin)for(const side of [-1,1]){
+    const pose=freeCrankPose(side,freeAngle);
+    for(const radius of [5,10,15])add('crank-'+side+'-'+radius,{type:'crank',side,hole:[radius,0]},pose,[radius,0],
+      (side<0?'左':'右')+'クランク '+radius+' mm穴');
+  }
+  const poses=freePoses(freeAngle);
+  for(const part of freeParts){
+    const pose=poses.get(part.id);
+    if(part.flat||part.cross){
+      if(freeJoin||!Number(chosen))continue;
+      freeShape(part.kind).holes.forEach((hole,index)=>{
+        if(index===part.anchor) return;
+        const point=part.cross?[0,3]:[hole[0],3];
+        add('flat-'+part.id+'-'+index,{type:'part',id:part.id,hole:point,normal:'up',
+          thickness:3,followsFlat:!part.cross,lateral:part.cross?hole[0]-part.cross/2:0},pose,point,freeLabel(part.kind)+' '+(index+1)+'番穴（板を重ねる）');
+      });
+      continue;
+    }
+    if(mountPart(part.kind)&&!freeJoin&&Number(chosen)){
+      for(const u of [5,10,15]){
+        add('foot-'+part.id+'-'+u,{type:'part',id:part.id,hole:[5,3.5],lateral:(part.footOrigin||0)+(part.footSide||1)*u,normal:'up',thickness:3.5},
+          pose,[5,3.5],'L字金具の底面 '+u+' mm穴');
+      }
+    }
+    freeShape(part.kind).holes.forEach((hole,index)=>{
+      if(freeJoin?.id===part.id)return;
+      if(!freeJoin&&!['deck','beam-base'].includes(part.target.type)&&index===part.anchor)return;
+      if(!freeJoin&&freeClosures.some(pin=>pin.id===part.id&&pin.hole===index))return;
+      add('part-'+part.id+'-'+index,{type:'part',id:part.id,hole},poses.get(part.id),hole,freeLabel(part.kind)+' '+(index+1)+'番穴');
+    });
+  }
+  if(freeJoin)return results.filter(target=>target.freeTarget.type==='part');
+  const excluded=freeReattach?freeBranch(freeReattach.id):new Set();
+  return results.filter(target=>!excluded.has(target.freeTarget.id)&&!freeParts.some(part=>part.target.key===target.key));
+
+}
+function attachFreePart(target){
+  haltFreeMotion();
+  if(freeJoin){
+    const source=freeParts.find(p=>p.id===freeJoin.id);
+    const receiver=freeParts.find(p=>p.id===target.freeTarget.id);
+    if(source?.flat||source?.cross||receiver?.flat||receiver?.cross||target.freeTarget.normal==='up')
+      return report('回転ピンはボルトを通す向きが同じ穴同士を選んでください。直角に付けるときはL字金具を使います。','bad');
+    const targetPose=freePoses(freeAngle).get(target.freeTarget.id);
+    const partPose=freePoses(freeAngle).get(freeJoin.id);
+    if(Math.abs(targetPose.z-partPose.z)>15)return report('接続面が15 mmを超えて離れています。重ねる面を調整してください。','bad');
+    const pin={...freeJoin,target:target.freeTarget};
+    freeClosures.push(pin);
+    if(!fitFreePins(freeAngle)){
+      freeClosures.pop();
+      return report('選んだ穴には届きません。穴間隔か、最初に固定した部品の角度を見直してください。','bad');
+    }
+    freeJoin=null;
+    refreshFreeDesign();
+    report('両端をピンで接続しました。上昇・下降で確認できます。','good');
+    return;
+  }
+  const anchor=Math.max(0,Number($('free-anchor').value||1)-1);
+  const graphTarget={...target.freeTarget,key:target.key};
+  const flat=graphTarget.normal==='up';
+  const rotation=Number($('free-rotation').value||0);
+  if(flat&&!Number(chosen))return report('この穴には平らなリンクを重ねて取り付けます。','bad');
+  const settings={target:graphTarget,anchor,rotation:rotation*angleUnit,flat,
+    pin:!flat&&graphTarget.type==='part'&&$('free-joint').value==='pin',layer:Number($('free-layer').value||1)};
+  const existing=freeReattach;
+  if(existing){
+    const branch=freeBranch(existing.id);
+    if(branch.has(graphTarget.id))return;
+    const ordered=freeParts.filter(p=>branch.has(p.id));
+    const prior=freeParts.slice(), original={...existing};
+    Object.assign(existing,settings,{fixedZ:undefined,yOffset:undefined,cross:undefined,fastenerZ:undefined,secondFastenerZ:undefined});
+    freeParts.splice(0,freeParts.length,...prior.filter(p=>!branch.has(p.id)),...ordered);
+    if(!fitFreePins(freeAngle)){
+      Object.assign(existing,original);
+      freeParts.splice(0,freeParts.length,...prior);
+      return report('接続済みのピンが届きません。','bad');
+    }
+  }else freeParts.push({id:++freeId,kind:chosen,...settings});
+  chosen='';freeReattach=null;freeAnglePart=existing?.id??null;
+  refreshFreeDesign();
+  report(existing?'付け直しました。':'追加しました。','good');
+}
+function pickFreePart(x,y){
+  for(let i=faces.length-1;i>=0;i--){
+    const {points,part}=faces[i];
+    let inside=false;
+    for(let j=0,k=points.length-1;j<points.length;k=j++){
+      const [ax,ay]=points[j],[bx,by]=points[k];
+      if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
+    }
+    if(inside)return part;
+  }
+  return null;
+}
+function canRotateFreePart(part){
+  return !part.cross&&!['deck','beam-base','detached'].includes(part.target.type);
+}
+function freeBranch(id){
+  const branch=new Set([id]);
+  for(const child of freeParts)if(child.target.type==='part'&&branch.has(child.target.id))branch.add(child.id);
+  return branch;
+}
+function removeFreePart(part){
+  haltFreeMotion();
+  const poses=freePoses(freeAngle);
+  const branch=freeBranch(part.id);
+  const children=freeParts.filter(p=>p.target.type==='part'&&p.target.id===part.id);
+  for(const child of children){
+    child.initial={...poses.get(child.id),moving:false,detached:true};
+    child.target={type:'detached'};
+  }
+  freeParts.splice(freeParts.indexOf(part),1);
+  for(let i=freeClosures.length-1;i>=0;i--){
+    const pin=freeClosures[i];
+    if(pin.id===part.id||pin.target.id===part.id||branch.has(pin.id)!==branch.has(pin.target.id))freeClosures.splice(i,1);
+  }
+  freeJoin=null;freeReattach=null;freeAnglePart=null;chosen='';
+  refreshFreeDesign();
+  report(children.length?'選択部品だけを削除しました。未取付の部品は「付け直す」から接続できます。':'部品を外しました。','good');
+}
+function beginFreeReattach(part){
+  haltFreeMotion();freeJoin=null;freeAnglePart=null;freeReattach=part;chosen=part.kind;
+  refreshFreeDesign();
+}
+function refreshFreeDesign(){
+  const fields=$('fields'),list=$('installed');
+  fields.replaceChildren();list.replaceChildren();
+  if(freeDrive){
+    const base=document.createElement('div');base.className='row';
+    const label=document.createElement('span');label.textContent='昇降ユニット · '+armExamples[freeDrive.kind].label;
+    const remove=document.createElement('button');remove.type='button';remove.textContent='ユニットを外す';
+    remove.addEventListener('click',()=>{
+      haltFreeMotion();
+      const removed=new Set();
+      for(const p of freeParts)if(p.target.type==='carriage'||removed.has(p.target.id))removed.add(p.id);
+      for(let i=freeParts.length-1;i>=0;i--)if(removed.has(freeParts[i].id))freeParts.splice(i,1);
+      for(let i=freeClosures.length-1;i>=0;i--)if(removed.has(freeClosures[i].id)||removed.has(freeClosures[i].target.id))freeClosures.splice(i,1);
+      freeDrive=null;freeAngle=0;freeJoin=null;refreshFreeDesign();
+    });
+    base.append(label,remove);list.append(base);
+  }
+  $('place').disabled=true;
+  $('selected').textContent=freeJoin?'つなぐ相手の穴を選択':chosen?freeLabel(chosen):'部品をドラッグして穴に取り付け';
+  for(const button of partButtons)button.setAttribute('aria-pressed',String(button.dataset.part===chosen));
+  if(freeJoin){
+    const part=freeParts.find(item=>item.id===freeJoin.id);
+    const selector=selectField(fields,'リンク側の穴','free-end',freeShape(part.kind).holes.flatMap((_,i)=>i===part.anchor?[]:[[i,(i+1)+'番穴']]));
+    selector.value=String(freeJoin.hole);
+    selector.addEventListener('change',()=>{freeJoin.hole=Number(selector.value);});
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='取り消し';
+    cancel.addEventListener('click',()=>{freeJoin=null;refreshFreeDesign();});
+    fields.append(cancel);
+  }
+  if(chosen){
+    selectField(fields,'接続方法','free-joint',Number(chosen)?[['pin','回転ピン'],['fixed','固定']]:[['fixed','固定']]);
+    selectField(fields,'重ねる面','free-layer',[[1,'表側'],[-1,'裏側']]);
+    selectField(fields,'部品側の穴','free-anchor',freeShape(chosen).holes.map((_,i)=>[i+1,(i+1)+'番穴']));
+    selectField(fields,'取付角度','free-rotation',[0,15,30,45,60,75,90,120,135,150,180,-15,-30,-45,-60,-75,-90,-120,-135,-150].map(a=>[a,a+'°']));
+  }
+  const selectedPart=freeParts.find(p=>p.id===freeAnglePart);
+  if(selectedPart)$('selected').textContent=selectedPart.id+'番 '+freeLabel(selectedPart.kind)+' · Deleteで外す';
+  if(selectedPart?.target.type==='detached'){
+    const attach=document.createElement('button');attach.type='button';attach.textContent='付け直す';
+    attach.addEventListener('click',()=>beginFreeReattach(selectedPart));fields.append(attach);
+  }
+  if(selectedPart&&canRotateFreePart(selectedPart)){
+    const label=document.createElement('label');
+    label.textContent=selectedPart.flat?'板を重ねた面内の角度 (°)':'取付穴を中心とした角度 (°)';
+    const input=document.createElement('input');
+    input.id='free-edit-angle';input.type='number';input.min='-180';input.max='180';input.step='1';
+    input.value=String(freeRotationDegrees(selectedPart));
+    label.append(input);fields.append(label);
+    const apply=value=>{
+      changeFreeRotation(selectedPart,value);
+      input.value=String(freeRotationDegrees(selectedPart));
+    };
+    input.addEventListener('change',()=>apply(input.valueAsNumber));
+    const actions=document.createElement('div');actions.className='actions';
+    for(const delta of [-5,5]){
+      const step=document.createElement('button');step.type='button';step.textContent=(delta>0?'+':'')+delta+'°';
+      step.addEventListener('click',()=>apply(freeRotationDegrees(selectedPart)+delta));
+      actions.append(step);
+    }
+    fields.append(actions);
+  }
+  for(const part of freeParts){
+    const row=document.createElement('div');row.className='row';
+    const textNode=document.createElement('span');textNode.textContent=part.id+' · '+freeLabel(part.kind);
+    const rotate=document.createElement('button');rotate.type='button';rotate.textContent='角度';
+    rotate.disabled=!canRotateFreePart(part);
+    rotate.addEventListener('click',()=>{
+      haltFreeMotion();chosen='';freeJoin=null;freeAnglePart=part.id;
+      refreshFreeDesign();$('free-edit-angle').focus();
+    });
+    const join=document.createElement('button');join.type='button';
+    const existing=freeClosures.findIndex(pin=>pin.id===part.id);
+    join.textContent=existing>=0?'先端ピンを外す':'反対側をピン留め';
+    join.disabled=!Number(part.kind)||!part.pin||part.flat||part.cross;
+    join.addEventListener('click',()=>{
+      haltFreeMotion();chosen='';
+      freeAnglePart=null;
+      if(existing>=0){freeClosures.splice(existing,1);freeJoin=null;}
+      else freeJoin={id:part.id,hole:part.anchor===0?freeShape(part.kind).holes.length-1:0};
+      refreshFreeDesign();
+      if(freeJoin)report('右の「リンク側の穴」を選び、相手の緑の穴をクリックします。');
+    });
+    const remove=document.createElement('button');remove.type='button';remove.textContent='外す';
+    remove.addEventListener('click',()=>removeFreePart(part));
+    if(part.target.type==='detached'){
+      textNode.textContent+=' · 未取付';
+      const attach=document.createElement('button');attach.type='button';attach.textContent='付け直す';
+      attach.addEventListener('click',()=>beginFreeReattach(part));
+      row.append(textNode,attach,remove);
+    }else row.append(textNode,rotate,join,remove);list.append(row);
+  }
+  freeReadout();drawSoon();
+}
+let freeTipDrag=null;
+function freeTipPoint(part,hole){
+  const pose=freePoses(freeAngle).get(part.id);
+  const local=freeShape(part.kind).holes[hole];
+  const [x,y,z]=part.flat?freeFlatPoint(pose,...local,3):[...freeTransform(pose,local),pose.z];
+  return [x/100,baseTop+y/100,z/100];
+}
+function freeTipHandles(){
+  if(!isFreeDesign()||chosen||freeJoin)return [];
+  return freeParts.flatMap(part=>{
+    if(part.id!==freeAnglePart||!canRotateFreePart(part))return [];
+    const last=freeShape(part.kind).holes.length-1;
+    const hole=part.anchor<=last/2?last:0;
+    return [{key:'tip-'+part.id,handle:{part,hole},point:freeTipPoint(part,hole),
+      label:part.id+'番リンクの先端をドラッグ',hole:true}];
+  });
+}
+function startTipDrag(event,handle){
+  if(event.button!==0)return;
+  haltFreeMotion();
+  freeTipDrag={...handle,id:event.pointerId,before:freeParts.map(p=>p.rotation),snap:null};
+  event.currentTarget.setPointerCapture(event.pointerId);
+  event.preventDefault();
+  event.stopPropagation();
+}
+function tipSnap(x,y,drag){
+  const part=drag.part;
+  if(!part.pin||part.flat||freeClosures.some(pin=>pin.id===part.id))return null;
+  freeJoin={id:part.id,hole:drag.hole};
+  const [tx,ty,tz]=freeTipPoint(part,drag.hole);
+  let best=null,distance=14;
+  try{
+    for(const target of freeTargets()){
+      const [wx,wy,wz]=target.point;
+      if(Math.abs(tz-wz)>.15||Math.hypot(tx-wx,ty-wy)>.025)continue;
+      const [sx,sy]=project(target.point,true),d=Math.hypot(x-sx,y-sy);
+      if(d<distance){best=target;distance=d;}
+    }
+  }finally{freeJoin=null;}
+  return best;
+}
+function moveTipDrag(event){
+  const drag=freeTipDrag;
+  if(!drag||drag.id!==event.pointerId)return;
+  const bounds=canvas.getBoundingClientRect(),x=event.clientX-bounds.left,y=event.clientY-bounds.top;
+  const part=drag.part,previous=part.rotation;
+  function score(a){
+    part.rotation=a;
+    const [sx,sy]=project(freeTipPoint(part,drag.hole),true);
+    return (sx-x)**2+(sy-y)**2;
+  }
+  let best=previous,distance=score(previous);
+  for(let i=-18;i<=18;i++){
+    const angle=previous+i*Math.PI/18,d=score(angle);
+    if(d<distance){best=angle;distance=d;}
+  }
+  for(let step=Math.PI/36;step>.001;step/=2){
+    const center=best;
+    for(const a of [center-step,center+step]){
+      const d=score(a);
+      if(d<distance){best=a;distance=d;}
+    }
+  }
+  part.rotation=previous;
+  changeFreeRotation(part,best/angleUnit,true);
+  drag.snap=tipSnap(x,y,drag);
+  drawSoon();
+  event.preventDefault();
+}
+function endTipDrag(event){
+  const drag=freeTipDrag;
+  if(!drag||drag.id!==event.pointerId)return;
+  freeTipDrag=null;
+  if(drag.snap){
+    freeJoin={id:drag.part.id,hole:drag.hole};
+    attachFreePart(drag.snap);
+    if(freeJoin){freeJoin=null;refreshFreeDesign();}
+  }else{
+    freeAnglePart=drag.part.id;
+    refreshFreeDesign();
+    const hit=freeCollision(freeAngle);
+    report(hit||'リンクの角度を変更しました。',hit?'bad':'good');
+  }
+}
+function cancelTipDrag(event){
+  if(!freeTipDrag||freeTipDrag.id!==event.pointerId)return;
+  const {before}=freeTipDrag;
+  freeTipDrag=null;
+  freeParts.forEach((p,i)=>{p.rotation=before[i];});
+  freeReadout();drawSoon();
+}
+const freeRotationDegrees=part=>Math.round((((part.rotation/angleUnit+180)%360+360)%360-180)*10)/10;
+function changeFreeRotation(part,degrees,quiet=false){
+  if(!Number.isFinite(degrees))return;
+  haltFreeMotion();
+  const before=freeParts.map(p=>p.rotation);
+  part.rotation=degrees*angleUnit;
+  if(!fitFreePins(freeAngle,part)){
+    freeParts.forEach((p,i)=>{p.rotation=before[i];});
+    if(!quiet)report('その角度では両端の穴をピンでつなげません。','bad');
+    return false;
+  }
+  freeReadout();drawSoon();
+  if(quiet)return true;
+  const collision=freeCollision(freeAngle);
+  report(collision||'取付穴を中心に角度を変更しました。',collision?'bad':'good');
+}
+let freeReferenceHeight=null;
+function freeErrors(degrees){
+  const poses=freePoses(degrees);
+  return freeClosures.flatMap(pin=>{
+    const part=freeParts.find(p=>p.id===pin.id);
+    const a=freeTransform(poses.get(pin.id),freeShape(part.kind).holes[pin.hole]);
+    const b=freeTransform(poses.get(pin.target.id),pin.target.hole);
+    return [a[0]-b[0],a[1]-b[1]];
+  });
+}
+function fitFreePins(degrees,locked=null){
+  if(!freeClosures.length)return true;
+  const hinges=freeParts.filter(part=>part.pin&&part!==locked);
+  const initial=hinges.map(part=>part.rotation);
+  const delta=.0001;
+  const size=values=>Math.hypot(...values);
+  for(let iteration=0;iteration<55;iteration++){
+    const residual=freeErrors(degrees);
+    if(size(residual)<.04)return true;
+    const columns=hinges.map(part=>{
+      const angle=part.rotation;
+      part.rotation=angle+delta;
+      const sample=freeErrors(degrees);
+      part.rotation=angle;
+      return sample.map((value,i)=>(value-residual[i])/delta);
+    });
+    const matrix=residual.map((value,i)=>[
+      ...residual.map((_,j)=>columns.reduce((v,c)=>v+c[i]*c[j],i===j?.15:0)), -value
+    ]);
+    // Solve the damped system in constraint space so disconnected hinges remain unchanged.
+    for(let i=0;i<matrix.length;i++){
+      const scale=matrix[i][i];
+      matrix[i]=matrix[i].map(value=>value/scale);
+      for(let j=0;j<matrix.length;j++){
+        if(i===j)continue;
+        const factor=matrix[j][i];
+        matrix[j]=matrix[j].map((value,k)=>value-factor*matrix[i][k]);
+      }
+    }
+    const correction=columns.map(c=>c.reduce((v,x,i)=>v+x*matrix[i].at(-1),0));
+    const current=hinges.map(p=>p.rotation);
+    let scale=Math.min(1,.45/Math.max(.45,...correction.map(Math.abs)));
+    let accepted=false;
+    for(let search=0;search<9;search++){
+      hinges.forEach((part,i)=>{part.rotation=current[i]+correction[i]*scale;});
+      if(size(freeErrors(degrees))<size(residual)){accepted=true;break;}
+      scale*=.5;
+    }
+    if(!accepted)break;
+  }
+  hinges.forEach((part,i)=>{part.rotation=initial[i];});
+  return false;
+}
+function freeReadout(){
+  const bodies=freeBodies(freeAngle);
+  const moving=bodies.filter(b=>b.pose.moving||b.part.pin&&freeClosures.length);
+  const height=list=>Math.max(...list.flatMap(b=>b.shape.map(p=>p[1])));
+  if(freeAngle===0)freeReferenceHeight=moving.length?height(moving):null;
+  const origin=freeReferenceHeight;
+  $('rise').textContent=moving.length?(height(moving)-(origin??height(moving))).toFixed(1)+' mm':'―';
+  $('clearance').textContent=moving.length?(baseTop*100+Math.min(...moving.flatMap(b=>b.shape.map(p=>p[1])))).toFixed(1)+' mm':'―';
+  $('travel').textContent=freeDrive?'台車の上昇量 '+freeLinearStroke(freeAngle).toFixed(1)+' mm':'クランク角 '+freeAngle.toFixed(0)+'° · 可動範囲 0〜'+freeLimitAngle+'°';
+}
+function freeBodies(degrees){
+  const poses=freePoses(degrees);
+  return freeParts.flatMap(part=>{
+    const pose=poses.get(part.id);
+    if(pose.detached)return [];
+    const body=(rect,z)=>({part,pose,z,shape:outlineBox(...rect).map(point=>freeTransform(pose,point))});
+    const result=freeShape(part.kind).rects.map(rect=>body(rect,[pose.z-1.5,pose.z+1.5]));
+    if(mountPart(part.kind)){const folded=pose.z+(part.footOrigin||0),tip=folded+(part.footSide||1)*20;result.push(body([0,0,10,3.5],[Math.min(folded,tip),Math.max(folded,tip)]));}
+    if(part.cross)return [body([-5,.02,5,2.98],[-part.cross/2,part.cross/2])];
+    if(part.flat){
+      if(!pose.yaw)return [body([.02,.02,Number(part.kind)-.02,2.98],[pose.z-5,pose.z+5])];
+      const segments=Math.ceil(Number(part.kind)/5);
+      return Array.from({length:segments},(_,i)=>{
+        const start=Number(part.kind)*i/segments,end=Number(part.kind)*(i+1)/segments;
+        const points=[[start,-5],[start,5],[end,-5],[end,5]].map(([u,v])=>{
+          const [x,,z]=freeFlatPoint({...pose,x:0,y:0,angle:0},u,v,0);
+          return [x,z];
+        });
+        return body([Math.min(...points.map(p=>p[0])),.02,Math.max(...points.map(p=>p[0])),2.98],
+          [Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[1]))]);
+      });
+    }
+    return result;
+  });
+}
+const collisionCross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+const collisionDot=([a,b,c],[x,y,z])=>a*x+b*y+c*z;
+const collisionDelta=(a,b)=>a.map((v,i)=>v-b[i]);
+function collisionPrism(outline,map,depth,label,part){
+  const bottom=outline.map(p=>map(p,0)), top=outline.map(p=>map(p,depth));
+  const vertices=[...bottom,...top];
+  const extrusion=collisionDelta(top[0],bottom[0]);
+  const rim=bottom.map((p,i)=>collisionDelta(bottom[(i+1)%bottom.length],p));
+  const axes=[...rim.map((edge,i)=>collisionCross(edge,rim[(i+1)%rim.length])),...rim.map(edge=>collisionCross(edge,extrusion))];
+  const bounds=[0,1,2].map(i=>[Math.min(...vertices.map(v=>v[i])),Math.max(...vertices.map(v=>v[i]))]);
+  return {vertices,axes,edges:[...rim,extrusion],bounds,label,part};
+}
+function collisionOverlap(a,b){
+  const gap=.015;
+  if(a.bounds.some(([lo,hi],i)=>hi<=b.bounds[i][0]+gap||b.bounds[i][1]<=lo+gap))return false;
+  const axes=[...a.axes,...b.axes,...a.edges.flatMap(u=>b.edges.map(v=>collisionCross(u,v)))];
+  return !axes.some(axis=>{
+    const length=Math.hypot(...axis);
+    if(length<1e-8)return false;
+    const p=a.vertices.map(v=>collisionDot(v,axis)),q=b.vertices.map(v=>collisionDot(v,axis));
+    return Math.max(...p)<=Math.min(...q)+gap*length||Math.max(...q)<=Math.min(...p)+gap*length;
+  });
+}
+function freeSolids(degrees){
+  const poses=freePoses(degrees);
+  return freeParts.flatMap(part=>{
+    const pose=poses.get(part.id);
+    if(pose.detached)return [];
+    const label=part.id+'番の'+freeLabel(part.kind);
+    const prism=(rect,map,depth)=>collisionPrism(outlineBox(...rect),map,depth,label,part.id);
+    const xy=(u,v,z)=>[...freeTransform(pose,[u,v]),z];
+    if(part.cross)return [prism([0,-5,part.cross,5],([u,v],d)=>xy(v,d,u-part.cross/2),3)];
+    if(part.flat)return [prism([0,-5,Number(part.kind),5],([u,v],d)=>freeFlatPoint(pose,u,v,d),3)];
+    const solids=freeShape(part.kind).rects.map(rect=>prism(rect,([u,v],d)=>xy(u,v,pose.z-(mountPart(part.kind)?1.75:1.5)+d),mountPart(part.kind)?3.5:3));
+    if(mountPart(part.kind)){
+      const fold=pose.z+(part.footOrigin||0);
+      solids.push(prism([0,-5,20,5],([u,v],d)=>xy(v+5,d,fold+(part.footSide||1)*u),3.5));
+    }
+    return solids;
+  });
+}
+const obstacleBox=(x0,y0,z0,x1,y1,z1,label)=>collisionPrism(outlineBox(x0,y0,x1,y1),
+  ([x,y],d)=>[x,y,z0+d],z1-z0,label);
+function freeObstacles(degrees){
+  const rack=freeDrive?.kind==='rack', shaft=rack?55:10;
+  const deck=rack?freeRackDeck:freeDeck;
+  const boxes=[
+    obstacleBox(shaft-58,0,-11,shaft-28,22,8,'昇降用モーター'),
+    obstacleBox(shaft-28,0,-11,shaft+12,22,11,'昇降用ギヤボックス'),
+    obstacleBox(shaft+12,0,-10,shaft+22,2.6,10,'ギヤボックスの取付部'),
+    obstacleBox(26,-9.9,-12.5,56,-2.9,12.5,'キャスターの取付部')
+  ];
+  for(const side of [-1,1]){
+    const tire=freeCollisionWheel.map(([x,y])=>[driveAxleX*100+x,(tireRadius-baseTop)*100+y]);
+    boxes.push(collisionPrism(tire,([x,y],d)=>[x,y,side*104-6.95+d],13.9,'タイヤ'));
+    if(!freeDrive){
+      const pose=freeCrankPose(side,degrees);
+      boxes.push(collisionPrism([[-4,-3],[-2,-4],[16,-4],[18,-2],[18,2],[16,4],[-2,4],[-4,3]],
+        ([u,v],d)=>[...freeTransform(pose,[u,v]),pose.z+side*d],4,'クランク'));
+    }else{
+      const z=side*30;
+      boxes.push(obstacleBox(55,4,z-5,58,104,z+5,'昇降ガイド'));
+    }
+  }
+  const caster=Array.from({length:24},(_,i)=>[48.5+8.1*Math.cos(i*Math.PI/12),8.1-baseTop*100+8.1*Math.sin(i*Math.PI/12)]);
+  boxes.push(collisionPrism(caster,([x,y],d)=>[x,y,d-3.15],6.3,'キャスター'));
+  return [...boxes,...deck];
+}
+function deckSolids(outline){
+  const turns=outline.map(([x,y],i)=>{
+    const a=outline[(i+1)%outline.length], b=outline[(i+2)%outline.length];
+    return (a[0]-x)*(b[1]-a[1])-(a[1]-y)*(b[0]-a[0]);
+  });
+  const convex=turns.every(v=>v>=-.00001)||turns.every(v=>v<=.00001);
+  const panels=convex?[outline]:perforatedMesh([outline]).strips;
+  return panels.map(panel=>collisionPrism(panel,([x,y],d)=>[y-65,-3+d,x-90],3,'土台'));
+}
+const freeDeck=deckSolids(base.outline), freeRackDeck=deckSolids(rackOutline);
+function freeCollision(degrees,bodies=freeSolids(degrees)){
+  const obstacles=freeObstacles(degrees);
+  for(const body of bodies){
+    if(body.bounds[1][0]<-baseTop*100-.015)return body.label+'が床に当たります。';
+    const obstacle=obstacles.find(item=>collisionOverlap(body,item));
+    if(obstacle)return body.label+'が'+obstacle.label+'に当たります。';
+  }
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+    const a=bodies[i],b=bodies[j];
+    if(a.part!==b.part&&collisionOverlap(a,b))return a.label+'と'+b.label+'が当たります。';
+  }
+  return '';
+}
+const freeCollisionWheel=Array.from({length:24},(_,i)=>{
+  const angle=i*Math.PI/12;
+  return [tireRadius*100*Math.cos(angle),tireRadius*100*Math.sin(angle)];
+});
+function moveFreeDesign(up){
+  const generation=++freeGeneration;
+  if(!freeDrive&&!freeParts.some(part=>part.target.type==='crank'))return report('クランクの穴に部品を取り付けてください。','bad');
+  if(!fitFreePins(freeAngle))return report('両端のピンが合いません。','bad');
+  let bodies=freeSolids(freeAngle);
+  const current=freeCollision(freeAngle,bodies);
+  if(current)return report(current,'bad');
+  const target=up?freeLimitAngle:0;
+  let previous;
+  function advance(step){
+    const direction=Math.sign(target-freeAngle);
+    for(;;){
+      const angle=freeAngle+direction*step;
+      const rotations=freeParts.map(p=>p.rotation);
+      const restore=()=>freeParts.forEach((p,i)=>{p.rotation=rotations[i];});
+      if(fitFreePins(angle)){
+        const next=freeSolids(angle);
+        const travel=Math.max(0,...next.flatMap((body,i)=>body.vertices.map((v,j)=>
+          Math.hypot(...collisionDelta(v,bodies[i].vertices[j])))));
+        // Subdivide by actual vertex travel, including passive links near a toggle.
+        if(travel<=.12){
+          const hit=freeCollision(angle,next);
+          if(!hit){freeAngle=angle;bodies=next;return {step};}
+          restore();
+          if(step<=.003)return {hit};
+        }else restore();
+      }else{
+        restore();
+      }
+      if(step<=.003)return {hit:'ピンを保ったまま動ける限界です。'};
+      step/=2;
+    }
+  }
+  function frame(time){
+    if(generation!==freeGeneration||!isFreeDesign())return;
+    let remaining=Math.min(1.5,(time-(previous??time))*0.035);
+    previous=time;
+    for(let i=0;i<24&&remaining>1e-7&&Math.abs(target-freeAngle)>1e-8;i++){
+      const result=advance(Math.min(.35,remaining,Math.abs(target-freeAngle)));
+      if(result.hit){freeReadout();drawSoon();report(result.hit+' 停止しました。','bad');return;}
+      remaining-=result.step;
+    }
+    freeReadout();drawSoon();
+    if(Math.abs(target-freeAngle)<=1e-8)report(up?'上端まで干渉なく動きました。':'開始位置まで戻りました。','good');
+    else requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function renderFreeDesign(){
+  const poses=freePoses(freeAngle);
+  if(!freeDrive)for(const side of [-1,1]){
+    const pose=freeCrankPose(side,freeAngle);
+    solid(crankMesh,([u,v],d)=>{
+      const [x,y]=freeTransform(pose,[u,v]);return [x/100,baseTop+y/100,(pose.z+side*d*100)/100];
+    },.04,'#efc13d');
+  }
+  for(const part of freeParts){
+    const pose=poses.get(part.id);
+    const shape=freeShape(part.kind);
+    const partMesh=linkMeshes[Number(part.kind)]||(part.kind==='80'?forkProngMesh:freeSpecialMeshes[part.kind]);
+    drawnPart=part;
+    const color=part.id===freeAnglePart?'#c58a42':Number(part.kind)?'#956c48':part.kind==='fork'?'#48859b':'#c38433';
+    if(part.cross){
+      solid(partMesh,([u,v],d)=>{
+        const [x,y]=freeTransform(pose,[v,d*100]);return [x/100,baseTop+y/100,(u-part.cross/2)/100];
+      },.03,color);
+    }else if(mountPart(part.kind)){
+      solid(angleUpright,([u,v],d)=>{
+        const [x,y]=freeTransform(pose,[v+5,u]);
+        return [x/100,baseTop+y/100,pose.z/100-.0175+d];
+      },.035,color);
+      solid(angleFoot,([u,v],d)=>{
+        const [x,y]=freeTransform(pose,[v+5,d*100]);
+        return [x/100,baseTop+y/100,(pose.z+(part.footOrigin||0)+(part.footSide||1)*u)/100];
+      },.035,color);
+    }else solid(partMesh,([u,v],d)=>{
+      if(part.flat){const [x,y,z]=freeFlatPoint(pose,u,v,d*100);return [x/100,baseTop+y/100,z/100];}
+      const [x,y]=freeTransform(pose,[u,v]);return [x/100,baseTop+y/100,pose.z/100-.015+d];
+    },.03,color);
+    if(part.target.type==='deck'){
+      box((pose.x+5)/100,baseTop+.015,(pose.z+5)/100,.10,.03,.12,color);
+      box((pose.x+5)/100,baseTop+.04,(pose.z+1.75)/100,.042,.02,.042,'#a9bcc5');
+    }else if(!['beam-base','detached'].includes(part.target.type)){
+      const [x,y,z]=part.flat?freeFlatPoint(pose,...shape.holes[part.anchor],0):[...(part.cross?freeTransform(pose,[0,0]):freeTransform(pose,shape.holes[part.anchor])),pose.z];
+      if(part.flat||part.cross){
+        const localZ=part.cross?part.fastenerZ:z;
+        for(const fastenerZ of [localZ,part.secondFastenerZ].filter(Number.isFinite)){
+          const head=outlineBox(x/100-.017,fastenerZ/100-.017,x/100+.017,fastenerZ/100+.017);
+          prism(head,baseTop+y/100+.029,baseTop+y/100+.043,'#9db4bf',true);
+        }
+      }else wheel(x/100,baseTop+y/100,(pose.z-pose.side*1.8)/100,.016,.058,part.pin?'#e0c535':'#a9bcc5',6);
+    }
+  }
+  drawnPart=null;
+  for(const pin of freeClosures){
+    const part=freeParts.find(item=>item.id===pin.id), a=poses.get(pin.id), b=poses.get(pin.target.id);
+    const [x,y]=freeTransform(a,freeShape(part.kind).holes[pin.hole]);
+    wheel(x/100,baseTop+y/100,(a.z+b.z)/200,.015,(Math.abs(a.z-b.z)+5)/100,'#e0c535',8);
+  }
+}
+const freeSpecialMeshes=Object.fromEntries(['fork'].map(kind=>{
+  const spec=freeShape(kind);
+  const outline=outlineBox(...spec.rects[0]);
+  return [kind,perforatedMesh([outline,...spec.holes.map(([x,y])=>Array.from({length:12},(_,i)=>[
+    x+1.6*Math.cos(i*Math.PI/6),y+1.6*Math.sin(i*Math.PI/6)]))])];
+}));
+for(const button of partButtons){
+  const icon=document.createElement('canvas');
+  icon.width=128;icon.height=62;icon.setAttribute('aria-hidden','true');
+  const context=icon.getContext('2d');
+  const shape=freeShape(button.dataset.part);
+  if(mountPart(button.dataset.part))shape.rects.push([10,0,23,5]);
+  const w=Math.max(...shape.rects.map(r=>r[2])),h=Math.max(...shape.rects.map(r=>r[3]))-Math.min(...shape.rects.map(r=>r[1]));
+  const k=Math.min(112/w,49/h),x0=(128-w*k)/2,y0=(62+h*k)/2-(Number(button.dataset.part)||button.dataset.part==='fork'?5*k:0);
+  context.fillStyle=Number(button.dataset.part)?'#956c48':'#bb7c3d';
+  for(const [x,y,u,v] of shape.rects)context.fillRect(x0+x*k,y0-v*k,(u-x)*k,(v-y)*k);
+  context.fillStyle='#fff';
+  for(const [x,y] of shape.holes){
+    context.beginPath();context.arc(x0+x*k,y0-y*k,Math.max(2,1.6*k),0,2*Math.PI);context.fill();
+  }
+  button.prepend(icon);
+}
+
+function importPart(kind,target,anchor,rotation,fixedZ,options={}){
+  const part={id:++freeId,kind,target,anchor,rotation,fixedZ,...options};
+  freeParts.push(part);
+  return part;
+}
+const holeOn=(part,u)=>({type:'part',id:part.id,hole:[u,0]});
+function importParallel(pose){
+  freeOriginAngle=angle;
+  const segmentAngle=([p,q])=>Math.atan2(q.y-p.y,q.x-p.x);
+  for(const side of [-1,1]){
+    const z=side*(pose.A.z-90);
+    const tier=role=>z+side*(lanes[role]+1.5);
+    const stand=importPart('100',{type:'beam-base'},0,0,z,{initial:{
+      x:pose.D.x-65,y:0,z:z+side*1.5,angle:Math.PI/2,side,moving:false
+    }});
+    const lower=importPart(String(links.rocker.length),holeOn(stand,pose.D.y),links.rocker.start-1,
+      segmentAngle(pose.endpoints.rocker)-Math.PI/2,tier('rocker'),{pin:true});
+    const upper=importPart(String(links.rocker.length),holeOn(stand,pose.D.y+verticalGap),links.rocker.start-1,
+      segmentAngle(pose.endpoints.upper)-Math.PI/2,tier('upper'),{pin:true});
+    const drive=importPart(String(fixedArm.length),{type:'crank',side,hole:[crank.radius,0]},fixedArm.start-1,0,tier('fixed'));
+    const coupler=importPart(String(links.coupler.length),holeOn(drive,fixedArm.end*5),links.coupler.start-1,
+      segmentAngle(pose.endpoints.coupler)-segmentAngle(pose.endpoints.fixed),tier('coupler'),{pin:true});
+    freeClosures.push({id:coupler.id,hole:links.coupler.end-1,target:holeOn(lower,links.rocker.start*5+parallelPickup)});
+    if(fork){
+      const leg=importPart(String(forkUprightLength()),holeOn(lower,links.rocker.end*5),forkDrop/5-1,
+        Math.PI/2-segmentAngle(pose.endpoints.rocker),z+side*1.5,{pin:true});
+      freeClosures.push({id:leg.id,hole:(forkDrop+verticalGap)/5-1,target:holeOn(upper,links.rocker.end*5)});
+      const elbow=importPart('angle',holeOn(leg,5),0,-Math.PI/2,z-side*1.75,
+        {footSide:-side,footOrigin:side*1.75});
+      const beneath=(offset)=>({type:'part',id:elbow.id,hole:[5,0],normal:'up',lateral:side*(1.75-offset)});
+      importPart('100',beneath(forkProngOffset),0,0,z-side*forkProngOffset,{flat:true,yOffset:-6.08});
+      if(side===1)importPart('75',beneath(5),0,0,0,{cross:75,yOffset:-3.04,fastenerZ:z-5,secondFastenerZ:-z+5});
+    }else{
+      const leg=importPart('50',holeOn(lower,links.rocker.end*5),0,
+        Math.PI/2-segmentAngle(pose.endpoints.rocker),z+side*1.5,{pin:true});
+      freeClosures.push({id:leg.id,hole:verticalGap/5,target:holeOn(upper,links.rocker.end*5)});
+    }
+  }
+}
+function importDirect(){
+  const {arm,prong}=exampleEdits.direct;
+  for(const side of [-1,1]){
+    const link=importPart(String(arm),{type:'crank',side,hole:[5,0]},0,0,side*30);
+    const drop=importPart('50',holeOn(link,arm-5),0,-Math.PI/2,side*41.5);
+    const elbow=importPart('angle',holeOn(drop,45),1,Math.PI/2,side*38.25,{footSide:side,footOrigin:side*1.75});
+    importPart(String(prong),{type:'part',id:elbow.id,hole:[5,0],normal:'up',lateral:side*11.75},
+      0,0,side*50,{flat:true,yOffset:3.54});
+  }
+}
+$('edit-in-free').addEventListener('click',()=>{
+  const id=$('arm-example').value;
+  if(id==='free')return;
+  const pose=id==='links'?solve(angle):null;
+  if(id==='links'&&!pose)return report('現在の穴の組み合わせでは作例が閉じません。開始角かリンク寸法を確認してください。','bad');
+  if(freeParts.length||freeDrive){
+    $('replace-draft').hidden=false;
+    return;
+  }
+  importExample(id,pose);
+});
+function importExample(id,pose){
+  clearFreeDraft();
+  if(id==='links')importParallel(pose);
+  else if(id==='direct'){freeLimitAngle=exampleEdits.direct.limit;importDirect();}
+  else{
+    freeDrive={kind:id,limit:exampleEdits[id].limit,design:{...exampleEdits[id]}};
+    for(const side of [-1,1])importPart(String(exampleEdits[id].prong),
+      {type:'carriage',side,hole:[5,0]},0,0,side*30,{flat:true});
+  }
+  $('replace-draft').hidden=true;
+  showArmExample('free');
+  report('作例を自由設計に移しました。部品の取り外し、穴への追加、ピン接続ができます。','good');
+}
+$('replace-confirm').addEventListener('click',()=>{
+  const id=$('arm-example').value;
+  const pose=id==='links'?solve(angle):null;
+  if(id==='links'&&!pose)return report('リンクがつながる開始角に戻してから移してください。','bad');
+  if(id!=='free')importExample(id,pose);
+});
+$('replace-cancel').addEventListener('click',()=>{$('replace-draft').hidden=true;});
+
+function battleDraftProfile(){
+  if(!freeDrive&&!freeParts.some(part=>part.target.type==='crank'))return null;
+  const rotations=freeParts.map(part=>part.rotation);
+  const samples=[], geometry=[];
+  const tip=solids=>Math.max(-Infinity,...solids.flatMap(solid=>solid.vertices.map(p=>p[1])));
+  const mechanism=freeDrive?.kind|| (freeClosures.length?'links':'direct');
+  try{
+    for(let degrees=0;degrees<=freeLimitAngle;degrees+=.25){
+      if(!fitFreePins(degrees))break;
+      const solids=freeSolids(degrees);
+      if(freeCollision(degrees,solids))break;
+      const moving=new Set([...freePoses(degrees)].filter(([id,pose])=>
+        pose.moving||freeClosures.length&&freeParts.find(part=>part.id===id)?.pin).map(([id])=>id));
+      const height=freeDrive?freeLinearStroke(degrees):tip(solids.filter(part=>moving.has(part.part)));
+      if(!Number.isFinite(height))break;
+      samples.push(height);
+      if(samples.length===1||samples.length%16===0)
+        geometry.push({height,solids:solids.map(body=>body.vertices.map(p=>p.map(v=>Math.round(v*10)/10)))});
+
+    }
+  }finally{freeParts.forEach((part,i)=>{part.rotation=rotations[i];});}
+  if(samples.length<2)return null;
+  const lift=Math.max(...samples)-samples[0];
+  if(lift<5)return null;
+  return {mechanism,lift,parts:freeParts.length,geometry:geometry.map(frame=>({...frame,height:frame.height-samples[0]}))};
+}
+const battleFrame=$('battle-frame');
+const battleOverlay=$('battle-overlay');
+let battleDraft=null;
+$('open-battle').addEventListener('click',()=>{
+  haltFreeMotion();running=false;exampleFrame++;driveGeneration++;
+  battleDraft=battleDraftProfile();
+  battleOverlay.hidden=false;
+  if(!battleFrame.getAttribute('src'))battleFrame.src='battle.html';
+  else battleFrame.contentWindow.postMessage({type:'battle-draft',profile:battleDraft},'*');
+});
+battleFrame.addEventListener('load',()=>{
+  battleFrame.contentWindow.postMessage({type:'battle-draft',profile:battleDraft},'*');
+});
+function closeBattle(){
+  battleFrame.contentWindow?.postMessage({type:'battle-pause'},'*');
+  battleOverlay.hidden=true;
+  $('open-battle').focus();
+}
+window.addEventListener('message',event=>{
+  if(event.source===battleFrame.contentWindow&&event.data?.type==='battle-return-to-design')closeBattle();
+});
+new ResizeObserver(drawSoon).observe(canvas);
+showArmExample('free');
+</script>
+</body>
+</html>
