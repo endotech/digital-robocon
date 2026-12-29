@@ -13,6 +13,15 @@ const $=id=>document.getElementById(id);
 const canvas=$('court'),ctx=canvas.getContext('2d');
 const W=1800,H=2010, matchLength=90;
 const spotDeckHeight=38, spotWallHeight=50;
+// ラックの可動部を3 mm高く取り付け、爪の下面も50 mmの縁を越えられるようにする。
+// モデル座標は1 mmあたり4単位。描画・支持点・衝突判定で同じ頂点を使う。
+const rackFrames=battleModels.rack.frames;
+const rackMovingVertices=[];
+rackFrames[0].v.forEach(([x,y,z],i)=>{
+  const [topX,topY,topZ]=rackFrames.at(-1).v[i];
+  if(topX===x&&topZ===z&&topY-y===profiles.rack.lift*4)rackMovingVertices.push(i);
+});
+for(const frame of rackFrames)for(const i of rackMovingVertices)frame.v[i][1]+=3*4;
 const colors=['#267eb8','#b54b4a'];
 const pressed=new Set();
 let players=[],cargo=[],remaining=matchLength, phase='ready',draft=null, lastTime=null;
@@ -364,6 +373,27 @@ function step(dt,random=Math.random){
     $('status').textContent=red ? difference===0?'同点 · 公式ルールではVゴール再試合':difference>0?'青の勝ち':'赤の勝ち' : '練習終了　'+blue.score+'点';
   }
 }
+function stickPlacementGuide(p){
+  if(p.held?.kind!=='stick')return '';
+  const tip=battleForkPlacement(p);
+  const spots=sortingZones(p.index).spots;
+  if(tip.support<spotWallHeight)return forkSupport(p,p.profile.lift).height<spotWallHeight?
+    'この機体では台の縁に届きません':'E で持ち上げる（縁の高さは50 mm）';
+  // 平行リンクなどは、下降中に荷物が前後にも動く。
+  let placement=tip;
+  if(p.mechanism!=='free'){
+    for(let height=p.height-1;height>=0;height--){
+      const next=battleForkPlacement(p,p.held,height);
+      if(next.support<spotWallHeight)break;
+      placement=next;
+    }
+  }
+  const spot=spots.find(zone=>insideZone({...p.held,...placement},zone));
+  if(spot)return 'スポット '+spot.letter+' に置けます。止まって Q で下ろす';
+  if(spots.some(zone=>Math.abs(tip.x-zone.x)<zone.w/2+50&&Math.abs(tip.y-zone.z)<zone.d/2+60))
+    return 'スティックの両端を台の内側に合わせる';
+  return 'A・B・Cの台へ運ぶ';
+}
 function updateHud(){
   $('clock').textContent=Math.ceil(remaining)+' 秒';
   const local=players[typeof battleGuest==='function'&&battleGuest()?1:0];
@@ -386,7 +416,7 @@ function updateHud(){
     $(p.id+'-breakdown').textContent='棒 '+(p.sticks||0)+'本 ×3 ＋ 球 '+(p.balls||0)+'個 ×1 ＋ ボーナス '+(p.bonus||0);
     $(p.id+'-spec').textContent=Math.round(spec.speed)+' mm/s · 荷物 '+stability+' · 復旧 '+spec.repair.toFixed(1)+' 秒'+(forkSupport(p,spec.lift).height<spotWallHeight?' · スティックの縁に届きません':'');
     $(p.id+'-state').textContent=p.pit==='repairing'?'修理中 '+p.repair.toFixed(1)+' 秒':p.pit==='ready'?'修理完了 · 再スタート待ち':
-      Math.round(p.height)+' mm · '+(p.held?((p.shake||0)>.35?'運搬中・揺れ注意':'運搬中'):'空荷')+(p.note?' · '+p.message:'');
+      Math.round(p.height)+' mm · '+(p.held?((p.shake||0)>.35?'運搬中・揺れ注意':'運搬中'):'空荷')+(p.note?' · '+p.message:'')+(p===local&&p.held?.kind==='stick'?' · '+stickPlacementGuide(p):'');
   }
 }
 function animate(time){
