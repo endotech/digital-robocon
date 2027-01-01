@@ -44,7 +44,7 @@ window.addEventListener('message',({source,data})=>{
     ...basic,name:'自由設計',mechanism:p.mechanism,lift:Math.min(150,p.lift),
     speed:basic.speed/(1+Math.min(.25,Math.max(0,p.parts-6)*.018)), geometry:p.geometry
   }:null;
-  if(phase==='ready'||phase==='done'){refillOptions();prepare();}
+  if(!programLab.active&&(phase==='ready'||phase==='done')){refillOptions();prepare();}
   else refillOptions();
   if(typeof renderLobbyCards==='function')renderLobbyCards();
 });
@@ -74,6 +74,7 @@ function start(){
   canvas.focus();
 }
 function togglePause(){
+  if(isContestRun())return;
   if(phase!=='play'&&phase!=='pause')return;
   phase=phase==='play'?'pause':'play';pressed.clear();opponentPressed.clear();
   $('pause').textContent=phase==='pause'?'再開':'一時停止';
@@ -319,7 +320,7 @@ function localPitAction(){
   if(guest)guestActions++;
   else battlePitAction(player);
 }
-function stepBattleRobots(dt,random){
+function stepBattleRobots(dt,random,programKeys=null){
   for(const p of players){
     p.note=Math.max(0,p.note-dt);
     if(p.pit){
@@ -331,7 +332,7 @@ function stepBattleRobots(dt,random){
       continue;
     }
     const [forward,back,left,right,down,up]=controls[p.index];
-    const keys=p.index===0?pressed:opponentPressed;
+    const keys=programKeys?programKeys[p.index]:p.index===0?pressed:opponentPressed;
     const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b));
     const drive=axis(forward,back), turn=axis(right,left), lift=axis(up,down);
     const oldX=p.x,oldY=p.y,oldHeading=p.heading;
@@ -339,21 +340,22 @@ function stepBattleRobots(dt,random){
       if(!canBattlePose({...p,...pose}))return false;
       Object.assign(p,pose);return true;
     };
-    if(turn)move({heading:oldHeading+turn*2.55*dt});
-    const dx=drive*Math.cos(p.heading)*330*dt,dy=drive*Math.sin(p.heading)*330*dt;
+    const commandTime=programKeys?programKeys[p.index].duration:dt;
+    if(turn)move({heading:oldHeading+turn*2.55*commandTime});
+    const dx=drive*Math.cos(p.heading)*330*commandTime,dy=drive*Math.sin(p.heading)*330*commandTime;
     if(dx)move({x:p.x+dx});
     if(dy)move({y:p.y+dy});
     p.vx=(p.x-oldX)/Math.max(dt,.0001);p.vy=(p.y-oldY)/Math.max(dt,.0001);
     p.turnRate=(p.heading-oldHeading)/Math.max(dt,.0001);
     const oldHeight=p.height;
-    if(lift)move({height:clamp(p.height+lift*(lift<0?p.profile.down??p.profile.speed:p.profile.speed)*dt,0,p.profile.lift)});
+    if(lift)move({height:clamp(p.height+lift*(lift<0?p.profile.down??p.profile.speed:p.profile.speed)*commandTime,0,p.profile.lift)});
     automaticFork(p,oldHeight);
     // A spot top supports a held item even when the fork cannot descend further.
     if(lift<0&&p.held&&p.height===oldHeight&&forkSupport(p).height>=spotWallHeight&&forkSupport(p).height<spotWallHeight+16&&
        p.held.kind==='stick'&&sortingZones(p.index).spots.some(zone=>insideZone({...p.held,...battleForkPlacement(p)},zone)))
       release(p,true,spotWallHeight);
     const moved=p.height!==oldHeight;
-    if(moved&&random()<chance(p.profile.fault,dt)){
+    if(moved&&random()<chance(p.profile.fault,commandTime)){
       enterBattlePit(p,'故障');continue;
     }
     updateCargoShake(p,dt);
@@ -362,9 +364,11 @@ function stepBattleRobots(dt,random){
 function step(dt,random=Math.random){
   if(phase!=='play')return;
   remaining=Math.max(0,remaining-dt);
-  stepBattleRobots(dt,random);
+  if(remaining<1e-8)remaining=0;
+  if(programLab.active)stepPrograms(dt);
+  else stepBattleRobots(dt,random);
   stepBattleItems(dt);
-  if(!remaining){
+  if(!remaining||programLab.active&&programLab.finished){
     refreshScore(true);
     phase='done';pressed.clear();$('pause').disabled=true;
     const [blue,red]=players;
@@ -399,7 +403,7 @@ function updateHud(){
   const local=players[typeof battleGuest==='function'&&battleGuest()?1:0];
   const notice=$('pit-notice');
   const state=local?.pit;
-  notice.hidden=!state||!['play','pause'].includes(phase);
+  notice.hidden=programLab.active||!state||!['play','pause'].includes(phase);
   if(!notice.hidden){
     const repairing=state==='repairing';
     notice.dataset.state=state;
@@ -421,17 +425,24 @@ function updateHud(){
 }
 function animate(time){
   const dt=lastTime===null?0:Math.min(.05,(time-lastTime)/1000);
-  lastTime=time;if(!battleGuest())step(dt);updateHud();drawBattle3D(canvas,ctx,players,cargo,colors,W,H);requestAnimationFrame(animate);
+  lastTime=time;
+  if(programLab.active)advanceProgramClock(dt);
+  else if(!battleGuest())step(dt);
+  updateHud();
+  updateRobotSound(players[battleGuest()?1:0]);
+  drawBattle3D(canvas,ctx,players,cargo,colors,W,H,programCourtOptions());
+  requestAnimationFrame(animate);
 }
 const gameKeys=new Set(controls.flat());
 $('pit-action').addEventListener('click',localPitAction);
 window.addEventListener('keydown',event=>{
-  if(phase!=='play'||['SELECT','INPUT','TEXTAREA'].includes(event.target.tagName))return;
+  if(programLab.active||phase!=='play'||['SELECT','INPUT','TEXTAREA'].includes(event.target.tagName))return;
   if(event.code==='KeyP'){
     if(!event.repeat){event.preventDefault();localPitAction();}
     return;
   }
   if(!gameKeys.has(event.code))return;
+  enableRobotSound();
   if(battleNetworkKey(event,true))return;
   event.preventDefault();pressed.add(event.code);
 
@@ -439,5 +450,5 @@ window.addEventListener('keydown',event=>{
 window.addEventListener('keyup',event=>{if(!battleNetworkKey(event,false))pressed.delete(event.code);});
 window.addEventListener('blur',()=>pressed.clear());
 for(const id of ['blue','red','mode'])$(id).addEventListener('change',()=>{if(!battleSessionActive())prepare();});
-$('start').addEventListener('click',()=>{if(!battleStartOnline())start();});$('pause').addEventListener('click',togglePause);
+$('start').addEventListener('click',()=>{enableRobotSound();if(!battleStartOnline())start();});$('pause').addEventListener('click',togglePause);
 

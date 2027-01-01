@@ -60,6 +60,7 @@ function renderLobbyCards(){
   if(lobbyChoice==='free'&&!draft)lobbyChoice=null;
   $('robot-next').disabled=!lobbyChoice;
   $('robot-skip-tutorial').disabled=!lobbyChoice;
+  $('robot-program').disabled=!lobbyChoice;
   const cards=$('robot-cards');
   cards.replaceChildren();
   for(const [key,spec] of [...Object.entries(profiles),['free',draft]]){
@@ -77,6 +78,7 @@ function renderLobbyCards(){
       for(const sibling of cards.children)sibling.setAttribute('aria-pressed',String(sibling===card));
       $('robot-next').disabled=false;
       $('robot-skip-tutorial').disabled=false;
+      $('robot-program').disabled=false;
       renderRobotDetail();
     });
     cards.append(card);
@@ -111,6 +113,7 @@ function renderRobotDetail(){
   $('robot-detail-reason').textContent=robotReasons[lobbyChoice];
 }
 function showBattleLobby(stage){
+  if(stage!=='match'&&programLab.active)closeProgramLab();
   lobbyStage=stage;
   $('robot-picker').hidden=stage!=='robot';
   $('opponent-picker').hidden=stage!=='opponent';
@@ -122,11 +125,17 @@ function showBattleLobby(stage){
 
   $('robot-next').disabled=!lobbyChoice;
   $('robot-skip-tutorial').disabled=!lobbyChoice;
+  $('robot-program').disabled=!lobbyChoice;
   $('back-from-connect').hidden=stage!=='connect';
   $('peer-panel').hidden=stage!=='connect'&&stage!=='match'||$('mode').value!=='peer';
   $('network').hidden=stage!=='connect'&&stage!=='match'||$('mode').value!=='online';
   renderLobbyCards();
 }
+$('robot-program').addEventListener('click',()=>{
+  if(!lobbyChoice)return;
+  $('blue').value=lobbyChoice;
+  openProgramLab();
+});
 $('robot-next').addEventListener('click',()=>{
   if(!lobbyChoice)return;
   $('blue').value=lobbyChoice;

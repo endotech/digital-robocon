@@ -111,6 +111,90 @@ button:disabled{opacity:.6;cursor:default}
 .robot-picker-hint{color:#385769}
 @media(max-width:630px){.robot-detail{grid-template-columns:1fr}.robot-detail dl{grid-template-columns:repeat(2,minmax(0,1fr))}#robot-detail-art{max-width:340px;margin:auto}}
 .robot-card canvas{object-fit:contain}
+.robot-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+.robot-actions button{font-weight:750;padding:9px 14px}
+.robot-actions #robot-next{color:white;background:#0b6a5f;border-color:#0b6a5f}
+.robot-actions #robot-next:not(:disabled):hover{background:#09574e}
+#robot-program{color:#28536c;background:#f1f6fa;border-color:#99b6c5}
+#robot-program:hover:not(:disabled){background:#deedf5}
+#match-view.programming{grid-template-columns:minmax(0,62fr) minmax(0,38fr);grid-template-rows:minmax(0,1fr) auto;gap:8px}
+
+#match-view.programming .arena{grid-column:2;grid-row:1;min-width:0}
+#match-view.programming .match-sidebar{grid-column:2;grid-row:2;display:block;max-height:none}
+#match-view.programming .match-key,#match-view.programming #blue-spec{display:none}
+#match-view.programming .scores{display:block}
+#match-view.programming #blue-score{font-size:1.45rem;line-height:1.15;color:#095c57}
+#match-view.programming .arena-bar{flex-wrap:wrap}
+#match-view.programming .arena-bar>div{display:flex;flex-wrap:wrap;gap:3px}
+#match-view.programming .arena-bar button{font-size:.8rem;padding:4px 7px}
+#match-view.programming #status{min-height:1.4em;font-weight:750;color:#115550}
+.program-lab{grid-column:1;grid-row:1/-1;min-width:0;min-height:0;background:#fff;border:1px solid #bfd3db;border-radius:10px;display:flex;flex-direction:column;gap:6px;padding:9px;overflow:auto}
+.program-lab h2{font-size:1rem;margin:0}
+.program-lab select,.program-lab button{min-width:0;font-size:.82rem;padding:4px 8px}
+.program-setup,.program-insert{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.program-title{justify-content:space-between}
+#program-model{color:#145f62;font-size:.8rem}
+.program-lab textarea{resize:none;background:#112d40;color:#f4fcff;font:13px/1.45 'BIZ UDGothic',monospace;flex:1 1 0;min-height:180px;width:100%;border:0;padding:12px;border-radius:7px;tab-size:2}
+.program-lab textarea:focus-visible{outline:3px solid #39b5a4}
+.program-lab textarea::selection{background:#ffdd7a;color:#1b302f}
+#program-progress{font-size:.82rem;line-height:1.4;white-space:pre-line;color:#0a5349;font-weight:bold;min-height:1.4em}
+#program-progress[data-error=true]{color:#a62c16}
+.program-insert button{background:#edf5f7;border-color:#bdd3db;padding:4px 6px}
+.program-insert button:hover{background:#d3e9ed}
+.program-lab details,.program-lab p{font-size:.82rem;line-height:1.5;margin:0}
+.program-lab details[open]{max-height:150px;overflow:auto}
+.program-lab summary{font-weight:700}
+#program-run{background:#0c7061;color:white;border-color:#0c7061;font-weight:bold;padding:6px 14px}
+.program-files{margin-left:auto;display:flex;gap:5px}
+#program-wide[aria-pressed=true]{background:#daefe8}
+@media(max-height:740px){
+ main:has(#match-view.programming:not([hidden])) .contest-header p{display:none}
+ main:has(#match-view.programming:not([hidden])) .contest-header h1{font-size:1.1rem}
+ .program-lab{padding:6px;gap:4px}
+ .program-lab textarea{font-size:13px;line-height:1.5}
+}
+@media(max-width:760px){
+ main:has(#match-view.programming:not([hidden])){height:auto;min-height:100dvh}
+ #match-view.programming,#match-view.programming.editor-wide{grid-template-columns:minmax(0,1fr);grid-template-rows:38dvh auto auto}
+ #match-view.programming .arena{grid-column:1;grid-row:1}
+ #match-view.programming .match-sidebar{grid-column:1;grid-row:2}
+ #match-view.programming .program-lab{grid-row:3;min-height:65dvh}
+ #match-view.programming.editor-wide .program-lab{min-height:92dvh}
+ .program-lab textarea{font-size:13px}
+ .robot-actions .contest-nav{width:100%}
+ .robot-actions button{padding:7px 9px}
+}
+
+#program-stages{display:flex;gap:2px;background:#deebef;border-radius:7px;padding:3px}
+#program-stages button{font-weight:bold;border:0;background:transparent;color:#264a5a}
+#program-stages button[aria-pressed=true]{background:#105e68;color:white}
+#program-stages #program-contest[aria-pressed=true],.contest-run #program-run{background:#ad421c;color:#fff;border-color:#ad421c}
+#program-result{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 10px;color:#fafffa;background:#155348;border-radius:7px;font-size:.85rem}
+#program-total{font-size:1.18rem;font-weight:850}
+#match-view.programming.editor-wide{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#match-view.programming.editor-wide .arena,#match-view.programming.editor-wide .match-sidebar{display:none}
+#match-view.programming.editor-wide .program-lab{grid-column:1;grid-row:1;min-height:0}
+#match-view.programming.editor-wide textarea{min-height:50dvh}
+#program-lab .program-setup{gap:5px}
+#program-lab .program-title{justify-content:flex-start}
+#program-wide{margin-left:auto}
+#program-progress{overflow-wrap:anywhere}
+@media(min-width:761px){
+ main:has(#match-view.programming:not([hidden])) .contest-header p{display:none}
+ main:has(#match-view.programming:not([hidden])) .contest-header h1{font-size:1.14rem}
+ .program-lab .program-insert button{font-size:.77rem;padding:3px 6px}
+ .program-lab textarea{padding:10px;line-height:1.45}
+}
+
+#program-guide[open]{max-height:clamp(165px,34dvh,330px)}
+#program-library{display:grid;gap:4px;padding:6px 0}
+#program-library button{text-align:left;border:1px solid #ccdfdf;color:#113c51;background:#f4fafb;white-space:normal;line-height:1.5}
+#program-library button:hover{background:#ddf2ed}
+#program-library code{font:inherit;display:block;color:#0d5c55;white-space:pre-wrap}
+#program-lab #program-progress{font-size:.9rem}
+#program-step{background:#146495;color:white;border:1px solid #146495;font-weight:800;padding:6px 10px}
+#robot-sound[aria-pressed=true]{background:#def1ed;color:#114d47}
+#program-lab textarea::placeholder{color:#b0ceda}
 </style>
 <main>
 <header class="contest-header"><div><h1>デジタルロボットコンテスト</h1><p>仕分けの達人</p></div><div class="contest-actions"><strong id="clock">90 秒</strong><a id="return-design" href="index.html">設計画面に戻る</a></div></header>
@@ -128,7 +212,13 @@ button:disabled{opacity:.6;cursor:default}
     <small>数値はゲーム内の設定です。故障はアームが動いている間に判定します。</small>
   </div>
 </section>
-<div class="contest-nav"><button id="robot-next" type="button" disabled>操作とルールを練習</button><button id="robot-skip-tutorial" class="contest-primary" type="button" disabled>対戦相手を選ぶ →</button></div>
+<div class="robot-actions">
+  <div class="contest-nav">
+    <button id="robot-next" class="contest-primary" type="button" disabled>操作とルールを練習 →</button>
+    <button id="robot-skip-tutorial" type="button" disabled>ロボコンに挑戦</button>
+  </div>
+  <button id="robot-program" type="button" disabled>ドリトルで得点に挑戦</button>
+</div>
 </section>
 <section id="rule-screen" class="lobby" hidden aria-labelledby="rule-title">
   <div class="rule-heading"><h2 id="rule-title">仕分けの達人</h2><strong>制限時間 90秒</strong></div>
@@ -179,7 +269,7 @@ button:disabled{opacity:.6;cursor:default}
 <div class="controls" id="match-controls" hidden>
 <label hidden>モード <select id="mode"><option value="solo">1人練習</option><option value="peer">通信対戦（サーバーなし・コピー）</option><option value="online">通信対戦（6桁コード・サーバー）</option></select></label>
 <label hidden>青 <select id="blue"></select></label><label id="red-label" hidden>赤 <select id="red"></select></label>
-<button id="start">対戦開始</button><button id="return-lobby" type="button">ロボット選択へ</button><button id="pause" disabled>一時停止</button>
+<button id="robot-sound" type="button" aria-pressed="true">音：オン</button><button id="start">対戦開始</button><button id="return-lobby" type="button">ロボット選択へ</button><button id="pause" disabled>一時停止</button>
 </div>
 <div id="peer-panel" hidden>
   <div class="controls">
@@ -213,6 +303,38 @@ button:disabled{opacity:.6;cursor:default}
 </div>
 <button id="back-from-connect" type="button" hidden>相手の選択に戻る</button>
 <section id="match-view" hidden aria-label="競技画面">
+  <aside id="program-lab" class="program-lab" hidden aria-label="ドリトルのプログラム">
+    <div class="program-setup program-title">
+      <h2>ドリトルで自動制御</h2><strong id="program-model"></strong>
+      <button id="program-wide" type="button" aria-pressed="false">コードを全画面表示</button>
+    </div>
+    <div class="program-setup">
+      <div id="program-stages" role="group" aria-label="練習・本番">
+        <button type="button" id="program-practice" aria-pressed="true">練習</button>
+        <button type="button" id="program-contest" aria-pressed="false">本番ロボコン</button>
+      </div>
+
+    </div>
+    <p id="program-goal"></p>
+    <div id="program-result" hidden role="status"><strong id="program-total"></strong><span id="program-summary"></span></div>
+    <textarea id="program-source" placeholder="下の「前進」を押すと、ここに命令が入ります。" spellcheck="false" autocorrect="off" maxlength="12000" aria-label="ドリトルのコード" wrap="off"></textarea>
+    <div id="program-progress" role="status"></div>
+    <div class="program-insert" id="program-tools" aria-label="命令をカーソル位置に追加"></div>
+    <div class="program-setup">
+      <button type="button" id="program-step">1命令ずつ実行</button>
+      <button type="button" id="program-run">▶ 最初から実行</button>
+      <button type="button" id="program-stop">停止</button>
+      <button type="button" id="program-reset">最初に戻す</button>
+      <div class="program-files"><button type="button" id="program-save">保存</button><button type="button" id="program-load">読み込む</button><input id="program-file" type="file" accept=".dtl,.txt" hidden></div>
+    </div>
+    <details id="program-guide"><summary>命令一覧・センサーの値を見る</summary>
+      <p>下の例を押すと、カーソルの位置にコードが入ります。数字を変えて「実行」で試そう。</p>
+      <div class="program-setup"><button id="program-sense" type="button">今のセンサー値を確認</button><output id="program-values"></output></div>
+      <div id="program-library"></div>
+      <p>左回り・右回りは左旋回・右旋回でも書けます。比べる記号は ＝、＞、＜、≧、≦ 。「//」の後はメモです。</p>
+      <p>このコート専用のドリトル学習版です。同じ動きを比べられるよう、自動制御中は故障を止めています。</p>
+    </details>
+  </aside>
   <div class="arena">
     <div class="arena-bar">
       <strong>競技コート</strong>
@@ -232,7 +354,7 @@ button:disabled{opacity:.6;cursor:default}
   </div>
   <aside class="match-sidebar" aria-label="得点と操作">
     <div class="scores">
-      <div style="--team:#267eb8"><strong>青 <output id="blue-score">0 点</output></strong><small id="blue-breakdown"></small><small id="blue-spec"></small><small id="blue-state"></small></div>
+      <div style="--team:#267eb8"><strong><span id="blue-label">青</span> <output id="blue-score">0 点</output></strong><small id="blue-breakdown"></small><small id="blue-spec"></small><small id="blue-state"></small><small id="program-record" hidden></small></div>
       <div id="red-card" style="--team:#b54b4a"><strong>赤 <output id="red-score">0 点</output></strong><small id="red-breakdown"></small><small id="red-spec"></small><small id="red-state"></small></div>
     </div>
     <div class="match-key">
@@ -245,12 +367,15 @@ button:disabled{opacity:.6;cursor:default}
 </main>
 <script src="battle-models.js"></script>
 <script src="battle3d.js"></script>
+<script src="battle-sound.js"></script>
 <script src="battle.js"></script>
 <script src="battle-items.js"></script>
 <script src="qr-generator.js"></script>
 <script src="qr-reader.js"></script>
 <script src="battle-peer.js"></script>
 <script src="battle-qr.js"></script>
+<script src="battle-dolittle.js"></script>
+<script src="battle-program.js"></script>
 <script src="battle-network.js"></script>
 <script src="battle-rules.js"></script>
 <script src="battle-lobby.js"></script>

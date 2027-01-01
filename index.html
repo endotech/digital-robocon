@@ -117,11 +117,11 @@ body{background:#dfeaec}
 <header class="mission-header"><div class="shell bar">
   <span class="lab-logo"><img src="endo-lab-logo.png" alt="ENDO LAB"></span>
   <h1>災害時に資材を効率よく運ぶロボットを開発しよう</h1>
-  <button id="open-battle" type="button" aria-label="デジタルロボットコンテストへ">ロボコンへ <span aria-hidden="true">→</span></button>
+  <button id="open-battle" type="button" aria-label="デジタルロボットコンテストへ（手動・ドリトル）" title="機体を選んで、手動操作またはドリトルで自動制御">ロボコンへ <span aria-hidden="true">→</span></button>
 </div></header>
 <main class="shell">
 <div class="example-toolbar">
-<p><label for="arm-example">作品例</label> <select id="arm-example"><option value="free">自由設計</option><option value="links">平行リンク式（プラピン）</option><option value="pulley">プーリー巻き上げ式</option><option value="direct">直結アーム式</option><option value="rack">ラック・ピニオン式</option></select></p><div id="replace-draft" hidden><p>現在の自由設計をこの作例で置き換えますか？</p><button id="replace-confirm" type="button">置き換える</button> <button id="replace-cancel" type="button">取り消し</button></div><button id="edit-in-free" type="button" hidden>この作例を自由設計で編集</button><p id="rack-fabrication" hidden><a href="製作データ_ラック直結/index.html" style="color:inherit">ラック直結式の部品表・組み立て・加工データ</a></p></div>
+<p><label for="arm-example">作品例</label> <select id="arm-example"><option value="links">平行リンク式（プラピン）</option><option value="pulley">プーリー巻き上げ式</option><option value="direct">直結アーム式</option><option value="rack">ラック・ピニオン式</option><option value="free">自由設計</option></select></p><div id="replace-draft" hidden><p>現在の自由設計をこの作例で置き換えますか？</p><button id="replace-confirm" type="button">置き換える</button> <button id="replace-cancel" type="button">取り消し</button></div><button id="edit-in-free" type="button" hidden>この作例を自由設計で編集</button><p id="rack-fabrication" hidden><a href="製作データ_ラック直結/index.html" style="color:inherit">ラック直結式の部品表・組み立て・加工データ</a></p></div>
 <div class="layout" id="workbench">
 <aside class="panel pad"><h2>部品棚</h2><div class="parts">
 <button type="button" data-part="angle">L字金具<small>土台に固定し、縦の穴にリンクを取り付け</small></button>
@@ -2333,7 +2333,7 @@ window.addEventListener('message',event=>{
   if(event.source===battleFrame.contentWindow&&event.data?.type==='battle-return-to-design')closeBattle();
 });
 new ResizeObserver(drawSoon).observe(canvas);
-showArmExample('free');
+showArmExample('links');
 </script>
 </body>
 </html>
